@@ -1,0 +1,366 @@
+/*
+ * own_stack algorithm command protocol for Xeltek SP611S/610P.
+ * Protocol and hardware sequences derived from beketata/sded5-algo
+ * (PROG_USB.cpp / PROGPROC.cpp / SOCKET.cpp) and our nsp61x RE.
+ */
+#include "common.h"
+#include "main.h"
+#include "USB.h"
+#include "kernel.h"
+#include "D14.h"
+#include "usb_init.h"
+
+PROG_STRUC _chipInSocket;
+static BYTE _param_readback[0x400];
+
+/* Xilinx XC2S50E configuration pins (confirmed from firmware RE). */
+static const Pin _PA07_XIL_CCLK =     { (1u << 7),  AT91C_BASE_PIOA, AT91C_ID_PIOA, PIO_OUTPUT_0, PIO_DEFAULT };
+static const Pin _PA13_XIL_PROGRAM =  { (1u << 13), AT91C_BASE_PIOA, AT91C_ID_PIOA, PIO_OUTPUT_0, PIO_DEFAULT };
+static const Pin _PA14_XIL_DONE_Out0= { (1u << 14), AT91C_BASE_PIOA, AT91C_ID_PIOA, PIO_OUTPUT_0, PIO_DEFAULT };
+static const Pin _PA14_XIL_DONE_InUp= { (1u << 14), AT91C_BASE_PIOA, AT91C_ID_PIOA, PIO_INPUT,    PIO_PULLUP  };
+static const Pin _PB06_XIL_DIN =      { (1u << 6),  AT91C_BASE_PIOB, AT91C_ID_PIOB, PIO_OUTPUT_1, PIO_DEFAULT };
+static const Pin _PC06_XIL_INIT =     { (1u << 6),  AT91C_BASE_PIOC, AT91C_ID_PIOC, PIO_INPUT,    PIO_PULLUP  };
+
+/* Exactly the token list from sded5-algo/PROG_USB.cpp. */
+static const char *const _progFeatureNames[] = {
+    "Program", "Read", "Verify", "Blank_Check", "Erase",
+    "Program_PPB", "Erase_PPB", "Test_PPB", "Program_Hi_ROM",
+    "Read_Hi_ROM", "Verify_Hi_ROM", "$"
+};
+static const char *const _progProcTypes[] = { "prvbeperprv", "$" };
+
+BYTE _cmd_buf[64];
+WORD _cmd2_info = 0;
+
+extern "C" void usb_poll(void) { }
+
+static bool ep1_receive(void)
+{
+    DWORD raw = D14_RD32(D14_OFF_INT);
+    if (!(raw & eUSBMSK_EP1RX_CHECK))
+        return false;
+    D14_WR32(D14_OFF_INT, eUSBMSK_EP1RX_CHECK);
+
+    D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP1RX);
+    WORD len = D14_RD16(D14_OFF_BUFLEN);
+    if (len > sizeof(_cmd_buf))
+        len = sizeof(_cmd_buf);
+    for (int i = 0; i < (int)sizeof(_cmd_buf); i++)
+        _cmd_buf[i] = 0;
+    for (unsigned i = 0; i < len; i += 2) {
+        WORD w = D14_RD16(D14_OFF_DATA);
+        _cmd_buf[i] = (BYTE)(w & 0xFF);
+        if (i + 1 < len)
+            _cmd_buf[i + 1] = (BYTE)(w >> 8);
+    }
+    return true;
+}
+
+extern "C" void usb_send_status(const BYTE *pkt, int len)
+{
+    BYTE p[64];
+    for (int i = 0; i < 64; i++)
+        p[i] = 0;
+    if (pkt) {
+        if (len > 64) len = 64;
+        for (int i = 0; i < len; i++)
+            p[i] = pkt[i];
+    }
+    for (int i = 0; i < 32; i++)
+        _usb_Buf_EP1TX[i] = (WORD)p[2 * i] | ((WORD)p[2 * i + 1] << 8);
+
+    D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP1TX);
+    D14_WR16(D14_OFF_BUFLEN, 64);
+    for (int i = 0; i < 32; i++)
+        D14_WR16(D14_OFF_DATA, _usb_Buf_EP1TX[i]);
+
+    /* Do not block on EP1TX: D14 keeps the packet in the endpoint FIFO
+     * until the host issues the IN token. */
+    WaitByTimerMks(50);
+}
+
+static void status_success(BYTE st, WORD extra)
+{
+    BYTE p[64];
+    for (int i = 0; i < 64; i++) p[i] = 0;
+    p[0] = st;
+    p[2] = (BYTE)(extra & 0xFF);
+    p[3] = (BYTE)(extra >> 8);
+    usb_send_status(p, 4);
+}
+
+static bool ep2_receive_chunk(BYTE *dst, int maxlen, int *got)
+{
+    int guard = 40000000;
+    DWORD raw;
+    do {
+        raw = D14_RD32(D14_OFF_INT);
+        if (raw & eUSBMSK_EP2RX_CHECK)
+            break;
+    } while (--guard > 0);
+    if (!(raw & eUSBMSK_EP2RX_CHECK))
+        return false;
+    D14_WR32(D14_OFF_INT, eUSBMSK_EP2RX_CHECK);
+
+    D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP2RX);
+    WORD len = D14_RD16(D14_OFF_BUFLEN);
+    if (len > maxlen)
+        len = (WORD)maxlen;
+    for (unsigned i = 0; i < len; i += 2) {
+        WORD w = D14_RD16(D14_OFF_DATA);
+        dst[i] = (BYTE)(w & 0xFF);
+        if (i + 1 < len)
+            dst[i + 1] = (BYTE)(w >> 8);
+    }
+    *got = len;
+    return true;
+}
+
+static bool receive_to_memory(DWORD addr, DWORD size)
+{
+    BYTE *dst = (BYTE *)addr;
+    DWORD done = 0;
+    while (done < size) {
+        int got = 0;
+        int want = (int)(size - done);
+        if (want > 512) want = 512;
+        if (!ep2_receive_chunk(dst + done, want, &got))
+            return false;
+        done += got;
+    }
+    return true;
+}
+
+static void ep2_send_packet(const BYTE *src, int len)
+{
+    /* Stock firmware sends full 512-byte packets with the requested size
+     * rounded up to packet boundaries (e.g. 0x400 = 2 x 512). */
+    WORD w[256];
+    for (int i = 0; i < 512; i++)
+        ((BYTE *)w)[i] = (i < len) ? src[i] : 0;
+
+    D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP2TX);
+    D14_WR16(D14_OFF_BUFLEN, 512);
+    for (int i = 0; i < 256; i++)
+        D14_WR16(D14_OFF_DATA, w[i]);
+    /* Let the host consume this packet before we reuse the FIFO for the
+     * next 512-byte chunk (e.g. cmd 0x0c sends 2 x 512 bytes). */
+    WaitByTimerMs(2);
+}
+
+static void send_from_memory(DWORD addr, DWORD size)
+{
+    const BYTE *src = (const BYTE *)addr;
+    for (DWORD off = 0; off < size; off += 512)
+        ep2_send_packet(src + off, (int)(size - off < 512 ? size - off : 512));
+}
+
+extern "C" void USB_BlockMemory_Receive(void)
+{
+    DWORD addr = ((DWORD)_cmd_buf[7] << 24) | ((DWORD)_cmd_buf[6] << 16) |
+                 ((DWORD)_cmd_buf[5] << 8)  | (DWORD)_cmd_buf[4];
+    DWORD size = ((DWORD)_cmd_buf[11] << 24) | ((DWORD)_cmd_buf[10] << 16) |
+                 ((DWORD)_cmd_buf[9] << 8)  | (DWORD)_cmd_buf[8];
+    if (!receive_to_memory(addr, size))
+        _isAdapterError = 1;
+}
+
+extern "C" void USB_BlockMemory_Send(void)
+{
+    DWORD addr = ((DWORD)_cmd_buf[7] << 24) | ((DWORD)_cmd_buf[6] << 16) |
+                 ((DWORD)_cmd_buf[5] << 8)  | (DWORD)_cmd_buf[4];
+    DWORD size = ((DWORD)_cmd_buf[11] << 24) | ((DWORD)_cmd_buf[10] << 16) |
+                 ((DWORD)_cmd_buf[9] << 8)  | (DWORD)_cmd_buf[8];
+    send_from_memory(addr, size);
+}
+
+static void send_feature_names(void)
+{
+    BYTE buf[512];
+    int p = 0;
+    for (int i = 0; i < 512; i++) buf[i] = 0;
+    for (int i = 0; i < (int)sizeof_array(_progFeatureNames); i++) {
+        const char *s = _progFeatureNames[i];
+        while (*s) {
+            if (p < 511) buf[p++] = (BYTE)*s;
+            s++;
+        }
+        if (p < 511) buf[p++] = 0;
+        if (_progFeatureNames[i][0] == '$')
+            break;
+    }
+    for (int i = 0; i < (int)sizeof_array(_progProcTypes); i++) {
+        const char *s = _progProcTypes[i];
+        while (*s) {
+            if (p < 511) buf[p++] = (BYTE)*s;
+            s++;
+        }
+        if (p < 511) buf[p++] = 0;
+    }
+    /* Send exactly one 512-byte packet. */
+    ep2_send_packet(buf, 512);
+}
+
+/* Bit-bang a Xilinx XC2S50E bitstream exactly as in sded5 PROG_USB.cpp.
+ * Files in USBLIB .BIN (and the converted sded5.mcs) are byte-bit-mirrored
+ * and are shifted out LSB-first on DIN, clocked by CCLK. */
+static bool load_xilinx_bitstream(void)
+{
+    const DWORD bitstream_len = 78756;
+
+    /* Make sure PIOA/PIOB/PIOC peripheral clocks are running (FPGA bit-bang). */
+    AT91C_BASE_PMC->PMC_PCER = (1u << AT91C_ID_PIOA) | (1u << AT91C_ID_PIOB) | (1u << AT91C_ID_PIOC);
+
+    /* Match the stock SP611S/resource180 cmd2 sequence exactly: */
+    PIO_Configure(&_PA13_XIL_PROGRAM, 1);       /* PROGRAM low */
+    PIO_Configure(&_PA14_XIL_DONE_Out0, 1);
+    PIO_Configure(&_PC06_XIL_INIT, 1);
+    PIO_Configure(&_PA07_XIL_CCLK, 1);
+    PIO_Configure(&_PB06_XIL_DIN, 1);
+    PIO_Configure(&_PA14_XIL_DONE_InUp, 1);     /* DONE input/pull-up */
+
+    WaitByTimerMks(10);
+    PIO_Set(&_PA13_XIL_PROGRAM);                /* release PROGRAM */
+    WaitByTimerMs(1);                           /* let INIT rise; do not spin if pin is low */
+
+    DWORD done = 0;
+    while (done < bitstream_len) {
+        BYTE pkt[512];
+        int got = 0;
+        int want = (int)(bitstream_len - done);
+        if (want > 512) want = 512;
+        if (!ep2_receive_chunk(pkt, want, &got))
+            return false;
+
+        for (int j = 0; j < got; j += 2) {
+            WORD data = (WORD)pkt[j] | ((WORD)pkt[j + 1] << 8);
+            for (int k = 0; k < 16; k++) {
+                AT91C_BASE_PIOA->PIO_CODR = 0x80;
+                if (data & 1)
+                    AT91C_BASE_PIOB->PIO_SODR = 0x40;
+                else
+                    AT91C_BASE_PIOB->PIO_CODR = 0x40;
+                AT91C_BASE_PIOA->PIO_SODR = 0x80;
+                data >>= 1;
+            }
+        }
+        done += got;
+    }
+
+    PIO_Configure(&_PA14_XIL_DONE_InUp, 1);
+    WaitByTimerMks(2);
+    for (int i = 0; i < 2; i++) {
+        PIO_Clear(&_PA07_XIL_CCLK);
+        PIO_Set(&_PA07_XIL_CCLK);
+    }
+
+    WORD init_after = PIO_Get(&_PC06_XIL_INIT) ? 1 : 0;
+    WORD done_after = PIO_Get(&_PA14_XIL_DONE_InUp) ? 1 : 0;
+    _cmd2_info = (init_after ? 1 : 0) | (done_after ? 2 : 0) |
+                 ((PIO_Get(&_PA07_XIL_CCLK) ? 1 : 0) << 4);
+    /* Successful XC2S50E configuration requires both INIT=1 and DONE=1. */
+    return init_after && done_after;
+}
+
+static void do_procedure(void)
+{
+    BYTE proc = _cmd_buf[2];
+    DWORD addr = ((DWORD)_cmd_buf[7] << 24) | ((DWORD)_cmd_buf[6] << 16) |
+                 ((DWORD)_cmd_buf[5] << 8)  | (DWORD)_cmd_buf[4];
+    WORD data = (WORD)(((WORD)_cmd_buf[9] << 8) | (WORD)_cmd_buf[8]);
+
+    switch (proc) {
+        case 0: /* 'i' test */
+            status_success(3, 0);
+            break;
+        case 1: /* write FPGA/IC register word */
+            if (addr >= 0x30000000u && addr <= 0x300000FFu) {
+                *(volatile WORD *)addr = data;
+            }
+            status_success(3, 0);
+            break;
+        case 2: /* read FPGA/IC register word -> status bytes 2..3 */
+            data = (addr >= 0x30000000u && addr <= 0x300000FFu)
+                   ? *(volatile WORD *)addr : 0;
+            status_success(3, data);
+            break;
+        case 14: /* power on (no-op in own stack) */
+        case 15: /* power off (no-op in own stack) */
+        default:
+            status_success(3, 0);
+            break;
+    }
+}
+
+extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
+{
+    if (!ep1_receive())
+        return;
+
+    WORD cmd = (WORD)_cmd_buf[0] | ((WORD)_cmd_buf[1] << 8);
+    WORD extra = 0;
+    _isAdapterError = 0;
+
+    switch (cmd) {
+        case 1:
+            do_procedure();
+            _isAdapterError = 0; /* status already sent */
+            return;
+        case 2:
+            if (!load_xilinx_bitstream())
+                _isAdapterError = 1;
+            extra = _cmd2_info;
+            break;
+        case 5:
+            USB_BlockMemory_Receive();
+            break;
+        case 6:
+            USB_BlockMemory_Send();
+            break;
+        case 7: {
+            BYTE p[64];
+            for (int i = 0; i < 64; i++) p[i] = 0;
+            p[0] = 1;
+            usb_send_status(p, 64);
+            return;
+        }
+        case 8:
+            /* Deliberately no socket power/pin-drive activity in own stack. */
+            break;
+        case 11: {
+            DWORD size = ((DWORD)_cmd_buf[11] << 24) | ((DWORD)_cmd_buf[10] << 16) |
+                         ((DWORD)_cmd_buf[9] << 8)  | (DWORD)_cmd_buf[8];
+            if (size > sizeof(_chipInSocket))
+                size = sizeof(_chipInSocket);
+            if (!receive_to_memory((DWORD)&_chipInSocket, size))
+                _isAdapterError = 1;
+            break;
+        }
+        case 12: {
+            DWORD size = ((DWORD)_cmd_buf[11] << 24) | ((DWORD)_cmd_buf[10] << 16) |
+                         ((DWORD)_cmd_buf[9] << 8)  | (DWORD)_cmd_buf[8];
+            for (int i = 0; i < (int)sizeof(_param_readback); i++) _param_readback[i] = 0;
+            for (int i = 0; i < (int)sizeof(_chipInSocket); i++)
+                _param_readback[i] = ((BYTE *)&_chipInSocket)[i];
+            if (size > sizeof(_param_readback)) size = sizeof(_param_readback);
+            send_from_memory((DWORD)_param_readback, size);
+            break;
+        }
+        case 15:
+            send_feature_names();
+            break;
+        case 18:
+            break;
+        case 79:
+            break;
+        case 136:
+            break;
+        default:
+            break;
+    }
+
+    if (_isAdapterError)
+        status_success(4, extra);
+    else
+        status_success(3, extra);
+}

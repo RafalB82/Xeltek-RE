@@ -1,0 +1,118 @@
+# Xeltek SUPERPRO 610P / 611S — reverse engineering
+
+**Bilingual repository: [English](README.md) · [Polski](README.pl.md)**
+
+Reverse-engineering notes, tools and a working custom stack for the Xeltek
+SUPERPRO 610P/611S USB device programmer (application release
+`nsp61x_2026-01-29`, hardware SP611S, AT91SAM9G20 + ISP1582 + Xilinx XC2S50E).
+Everything here was derived from static analysis of the vendor software, live
+tests on the programmer, and the public `beketata/sded5-*` project.
+
+> **Scope and disclaimer.** The repository contains our own documentation,
+> scripts, firmware and bitstream builds. **No vendor firmware, installer
+> packages, device databases or extracted proprietary binaries are committed.**
+> The vendor release ZIPs (`nsp61x*`, `nsp611s*`), unpacked `USBBIN`/`USBLIB`/
+> `USBALGO*` trees and extracted Windows firmware blobs are intentionally
+> git-ignored; the tools expect them locally in the project directory. The
+> `research/sded5-*` directories are git submodules pointing to the original
+> public upstream repositories. Following anything here can damage your
+> programmer or a device in the socket. **You break it, you keep both pieces.**
+
+---
+
+## What is in this repository
+
+| Path | Contents |
+|---|---|
+| [`docs/ANALIZA.md`](docs/ANALIZA.md) · [EN](docs/en/ANALIZA.md) | Main RE report: release map, USB layer, protocol, `.usb` format, device database, hardware architecture (AT91SAM9G20, ISP1582, XC2S50E), own stack and live results |
+| [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) · [EN](docs/en/FIRMWARE_I_USB.md) | What `SP6100.EXE` uploads (loader, base firmware, pin-driver, `.usb`), custom `.usb` image, `own_stack` results |
+| [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) · [EN](docs/en/BUDOWA_AKTUALIZACJI.md) | Anatomy of a `.usb` algorithm and a complete update checklist (database, algorithm, pin-driver, parameters) |
+| [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | Plan for the 48-pin socket pinout test: `xeltek_test.v` test bitstream, passive 22 kΩ fixture, strategy for the 8 lines outside `xeltek.v` |
+| [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Custom ARM firmware for the programmer, Python host tools, `.usb` packaging and the rebuilt XC2S50E bitstream |
+| [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | XC2S50E bitstream rebuild from `sded5-fpga` with ISE 6.3i under Wine (`OWN_FPGA_XC2S50E.BIN`) |
+| [`tools/`](tools/) | RE and protocol tooling: `.usb` decrypt/encrypt, database parser, unpackers, live probes, safe Rigol DP832 power-cycle helper |
+| [`analysis/`](analysis/) | Ghidra decompilation extracts and analysis helper scripts |
+| [`live/`](live/) | Protocol captures and test logs from the live SP611S sessions |
+| `research/sded5-*` | Submodules: public `beketata/sded5-algo`, `sded5-fpga`, `sded5-prog` (upstream references) |
+
+## Key findings in one screen
+
+- **Programmer hardware:** ARM926EJ-S **Atmel AT91SAM9G20**, SDRAM at `0x20000000`,
+  USB controller **Philips/NXP ISP1581/ISP1582 (D14)** at `0x10000000` (gives
+  USB 2.0 High-Speed), FPGA **Xilinx XC2S50E** at `0x30000000` (pin-driver).
+  Stock plug-ins are bare-metal ARM images loaded at `0x20000000` (`loader.bin`
+  at `0x20200000`); the pin-driver `.BIN` is a 78 756 B XC2S50E bitstream
+  bit-banged onto the FPGA through PIOA.7/PIOB.6.
+- **USB protocol:** 12 B command header (`cmd`, `flag`, `addr`, `len`) on PIPE02
+  plus data on PIPE00/01 and 0x40 B status/event packets on PIPE03. Requires
+  **USB High-Speed** (`dev.speed == 3`, EP2 bulk 512 B); Full-Speed enumeration
+  causes ZLP/EPIPE and can hang the stock firmware.
+- **`.usb` format:** 16-byte ASCII-hex header + ARM image with a partial XOR
+  region (`MD5("Hash Code(61xx) is " + header)[:16]`, 592 blocks of 16 B every
+  32 B from offset `0x110`). `SP6100.EXE` decrypts on the PC and uploads the
+  plain image.
+- **Device database:** `device.wrz` index (416 manufacturers, 104 259 device
+  records) + TLV records in `*.wls`; a device entry selects the `.usb`
+  algorithm (tag `0x09`), the pin-driver `.BIN` (tag `0x0e`/`0x0f`/`0x21..0x23`)
+  and parameters packed into the `0x29c` block.
+- **Custom stack (`own_stack/`) verified live on SP611S High-Speed:** custom ARM
+  firmware (`12 054` B) loaded through `loader.bin` answers commands `7`, `0x0f`,
+  `0x02`, `0x0b/0x0c`, `0x05/0x06`, `0x01`; `.usb` packaging
+  `OWN_STACK.usb` (`5a17c0de20261220`); custom XC2S50E bitstream
+  `OWN_FPGA_XC2S50E.BIN` loads with `INIT=1 DONE=1` and its registers
+  `0x30000010..16` were verified (write/read `0xA55A`, `0x1234`, write-protect
+  via `enable_reg`).
+- **XC2S50 vs XC2S50E:** public `sded5.mcs` is 69 900 B (XC2S50) and leaves
+  `DONE=0` on the XC2S50E board; rebuilding `xeltek.v` for `xc2s50e-6ft256`
+  in ISE 6.3i yields a valid 78 756 B bitstream (`OWN_FPGA_XC2S50E.BIN`).
+- **Open hardware work:** 48-pin DIP ZIF socket pinout and the 8 socket lines
+  not present in `xeltek.v`; the next step is the test bitstream + passive
+  fixture described in `docs/PLAN_TESTU_PINOUTU.md`. `own_stack` does not yet
+  control socket power or static transistor keys (`cmd 8/18/79/136` are no-ops).
+
+## Custom stack — build and test
+
+```bash
+# firmware (arm-none-eabi-gcc/g++ 14.2.1)
+cd own_stack/fw && make
+# package .usb and convert the public MCS bitstream
+cd ../.. && python3 own_stack/host/build_usb.py
+# XC2S50E bitstream (requires ISE 6.3i in Wine prefix /home/rafal/.wine-ise)
+own_stack/fpga/build_ise63.sh
+```
+
+Live tests run on the Raspberry Pi (`usb-gateway`) after unbinding `usbip-host`
+for `1-1.4`; the programmer must enumerate at High-Speed. Power is switched via
+Rigol DP832 CH2 (12 V / 1 A) with `tools/rigol_cycle.py` — never change the
+voltage/current setpoints; switch OFF, wait until current is ~0 A and at least
+2 s, then ON.
+
+## Current hardware state (last recorded 2026-12-19)
+
+- Rigol DP832A: **CH1 OFF, CH2 OFF, CH3 OFF**; CH2 settings unchanged
+  (12.001 V / 1.000 A). Programmer unpowered; volatile RAM contents
+  (`OWN_STACK`, stock `GENERAL~.BIN`) were lost and must be reloaded next time.
+- `rigol-overlay.service` on the Pi: active; `usbgw-autoatach.timer` on
+  zimaboard: active.
+- Open item **O-007**: implement `xeltek_test.v`, build the passive DIP-48
+  fixture and map the socket pinout (plan: `docs/PLAN_TESTU_PINOUTU.md`).
+
+## Documentation languages
+
+Every document has a Polish and English version:
+
+- [`docs/ANALIZA.md`](docs/ANALIZA.md) (PL) · [`docs/en/ANALIZA.md`](docs/en/ANALIZA.md) (EN)
+- [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) (PL) · [`docs/en/FIRMWARE_I_USB.md`](docs/en/FIRMWARE_I_USB.md) (EN)
+- [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) (PL) · [`docs/en/BUDOWA_AKTUALIZACJI.md`](docs/en/BUDOWA_AKTUALIZACJI.md) (EN)
+- [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PLAN_TESTU_PINOUTU.md`](docs/en/PLAN_TESTU_PINOUTU.md) (EN)
+- [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
+- [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
+
+Polish documents are the original working notes; `docs/en/` holds their English
+translations.
+
+## License
+
+MIT — see [`LICENSE`](LICENSE). Third-party vendor software and the public
+`beketata/sded5-*` repositories are not redistributed here; their own licenses
+and copyrights apply.

@@ -1,0 +1,21 @@
+# Vendor releases and unpacked proprietary data (not redistributed)
+nsp61x_2026-01-29/
+nsp611s_2025-03-05/
+*.zip
+ISE63_win_dev.iso.aria2
+
+# Extracted vendor firmware / derived proprietary images
+out/windows_upload_2026-01-29/
+out/own_usb/
+live/resource180.bin
+
+# Build noise
+own_stack/fw/*.o
+own_stack/fw/*.elf
+own_stack/fw/*.map
+__pycache__/
+*.pyc
+*.pyo
+.DS_Store
+
+*.o

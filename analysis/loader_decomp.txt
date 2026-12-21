@@ -1,0 +1,25 @@
+// functions referencing 20040000: 1
+// ===== FUN_202034cc @ 202034cc
+
+void FUN_202034cc(void)
+
+{
+  undefined2 *puVar1;
+  uint uVar2;
+  undefined1 *puVar3;
+  
+  puVar1 = DAT_20203d44;
+  puVar3 = DAT_20203d58;
+  for (uVar2 = 0; uVar2 < 0x40; uVar2 = uVar2 + 1 & 0xfffeffff) {
+    *(undefined1 *)((int)puVar1 + uVar2) = *puVar3;
+    puVar3 = puVar3 + 1;
+  }
+  for (uVar2 = 0; uVar2 < 0x40; uVar2 = uVar2 + 1 & 0xfffeffff) {
+    *(undefined1 *)((int)puVar1 + uVar2) = 0xff;
+  }
+  *DAT_20203d44 = (short)DAT_20203d5c;
+  DAT_20203d44[0x10] = 0x50;
+  return;
+}
+
+

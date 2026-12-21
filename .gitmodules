@@ -1,0 +1,9 @@
+[submodule "research/sded5-algo"]
+	path = research/sded5-algo
+	url = https://github.com/beketata/sded5-algo.git
+[submodule "research/sded5-fpga"]
+	path = research/sded5-fpga
+	url = https://github.com/beketata/sded5-fpga.git
+[submodule "research/sded5-prog"]
+	path = research/sded5-prog
+	url = https://github.com/beketata/sded5-prog.git

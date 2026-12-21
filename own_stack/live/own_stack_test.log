@@ -1,0 +1,33 @@
+device: bus=1 addr=49 speed=3 bcdUSB=0x200
+ endpoints: ['0x02/512', '0x82/512', '0x01/64', '0x81/64', '0x03/64', '0x83/64']
+== 1. loader -> own_stack firmware (own_stack/out/OWN_STACK.usb) ==
+upload 0x20200000 len=0xf800 chunks=1
+  upload status: 0300ffffffffffff
+upload 0x20000000 len=0x2fa00 chunks=3
+  upload status: 0300000000000000
+device: bus=1 addr=49 speed=3 bcdUSB=0x200
+ endpoints: ['0x02/512', '0x82/512', '0x01/64', '0x81/64', '0x03/64', '0x83/64']
+== 2. cmd 7 (identify) ==
+  cmd7: 01000000000000000000000000000000
+== 3. cmd 0x0f (feature/token table, 512 B) ==
+  status: 03000000 tokens: b'Program\x00Read\x00Verify\x00Blank_Check\x00Erase\x00Program_PPB\x00Erase_PPB\x00Test_PPB\x00Program_Hi_ROM\x00Read_Hi_ROM\x00Verify_Hi_ROM\x00$\x00prvbeperprv\x00$\x00\x00\x00\x00\x00'
+== 4. cmd 0x0b (write 0x29c param block) / 0x0c (read back 0x400) ==
+  cmd0b status: 03000000
+  cmd0c status: 03000000 first16: 0b30557a9fc4e90e33587da2c7ec1136
+== 5. cmd 5 / cmd 6 (write/read 0x400 @0x20040000) ==
+  status: 03000000 match: True
+== 6. cmd 2 + stock GENERAL~.BIN (valid XC2S50E bitstream) ==
+  cmd2 status=3 info=0x0013 (124.4 ms) INIT=1 DONE=1
+  stock status: 0x3 info: 0x13
+== 7. cmd 1: stock FPGA pin-driver register test (0x30000000/0x30000002) ==
+  pin0 state=0: readback=0xfffe bit0=0 (expected 0)
+  pin0 state=1: readback=0xffff bit0=1 (expected 1)
+  pin0 state=2: readback=0xffff bit0=1 (expected 1)
+== 8. cmd 2 + OWN_FPGA.BIN (public sded5.mcs -> XC2S50 69900 B, padded) ==
+  cmd2 status=4 info=0x0011 (124.4 ms) INIT=1 DONE=0
+  own bitstream status: 0x4 info: 0x11
+  EXPECTED on XC2S50E: 69900-byte XC2S50 MCS does not configure this FPGA (INIT=1, DONE=0); public sded5 project must be re-synthesised for XC2S50E with ISE 10.1.
+== 9. reload stock GENERAL~.BIN after failed own bitstream ==
+  cmd2 status=3 info=0x0013 (124.5 ms) INIT=1 DONE=1
+== 10. final cmd 7 ==
+ALL OWN_STACK TESTS PASSED (stock XC2S50E FPGA path; own XC2S50E bitstream pending ISE 10.1)
