@@ -65,6 +65,13 @@ Wszystko wyprowadzono ze statycznej analizy oprogramowania producenta, testów n
 - **XC2S50 vs XC2S50E:** publiczny `sded5.mcs` ma 69 900 B (XC2S50) i daje
   `DONE=0` na płytce z XC2S50E; odbudowa `xeltek.v` dla `xc2s50e-6ft256` w ISE
   6.3i daje poprawny bitstream 78 756 B (`OWN_FPGA_XC2S50E.BIN`).
+- **Natywny Linux ISE 10.1:** pełne ISE Design Suite 10.1 z `ISE_DS.tar`
+  zainstalowano natywnie (`/home/rafal/ise101_inst/ISE`);
+  `own_stack/fpga/build_ise101.sh` buduje oryginalne `xeltek.v`/`xeltek.ucf`
+  bez żadnych patchy źródła/UCF i daje kandydata
+  `own_stack/fpga/ise101/OWN_FPGA_XC2S50E_ISE101.BIN` (78 756 B, SHA-256
+  `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`),
+  czekającego na test na żywo (inny hash niż zweryfikowany obraz z 6.3i).
 - **Otwarta praca sprzętowa:** pinout 48-pinowego ZIF DIP i 8 linii socketu
   nieobecnych w `xeltek.v`; następny krok to testowy bitstream + podstawka
   pasywna z `docs/PLAN_TESTU_PINOUTU.md`. `own_stack` nie steruje jeszcze

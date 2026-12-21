@@ -42,7 +42,11 @@ firmware ładowany przez `loader.bin`). Materiały źródłowe: publiczny projek
     SHA-256 `c87e52cc23094798af5657af224a0c4876294c9f9fc2b4453676907bc134d9ed`,
   - `xeltek_xc2s50e_standard.bin`, `xeltek_xc2s50e.bit`,
   - `build_ise63.sh` — odtwarzalny build (ISE 6.3i pod Wine),
-  - `README.md` — szczegóły instalacji ISE 6.3i/Wine i build pipeline.
+  - `build_ise101.sh` + `ise101/` — build **niezmodyfikowanych** źródeł
+    natywnym Linux ISE 10.1 (`OWN_FPGA_XC2S50E_ISE101.BIN`, 78 756 B,
+    SHA-256 `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`;
+    kandydat do testu na żywo, inny hash niż zweryfikowany 6.3i),
+  - `README.md` — szczegóły instalacji ISE 6.3i/Wine, ISE 10.1 Linux i build pipeline.
 
 ## Budowa
 

@@ -65,3 +65,41 @@ Script:
 
 Result: `xeltek.bin` is exactly **78 756 B** and starts with
 `FF FF FF FF AA 99 55 66`; after mirroring `FF FF FF FF 55 99 AA 66`.
+
+## Native Linux ISE 10.1 build (2026-12-21)
+
+The archive `/home/rafal/xeltek/ISE_DS.tar` (6.0 GB, `ISE_DS/`) contains the
+full **ISE Design Suite 10.1** with Linux and Windows installers. It was
+installed natively on Debian (no Wine):
+
+- media extracted to `/home/rafal/ise101_dvd/ISE_DS`, installed to
+  `/home/rafal/ise101_inst` (8.7 GB; ISE at `/home/rafal/ise101_inst/ISE`,
+  `settings32.sh`);
+- Linux installer `bin/lin/_setup -batch` with
+  `registration_id=11LTAJ5ZJK3PXTUBMF0C0J6C4` (public full-product ID);
+  needed 32-bit libraries: `libice6:i386`, `libsm6:i386`, `libuuid1:i386`,
+  `libxcursor1:i386`, `libxft2:i386`, `libxrandr2:i386`;
+- ISE 10.1 Linux is 32-bit; `xst/ngdbuild/map/par/bitgen` run natively after
+  `source /home/rafal/ise101_inst/ISE/settings32.sh`.
+
+Script: `/home/rafal/xeltek/own_stack/fpga/build_ise101.sh`
+(`ISE_SETTINGS`, `BUILD_DIR` can be overridden). It **does not modify**
+`xeltek.v` or `xeltek.ucf` — ISE 10.1 accepts the original `inout` output
+ports and UCF `[n]` indices without workarounds. Outputs in `ise101/`:
+
+| File | Size | SHA-256 |
+|---|---|---|
+| `OWN_FPGA_XC2S50E_ISE101.BIN` (Xeltek format, bits reversed) | 78 756 B | `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be` |
+| `xeltek_xc2s50e_standard.bin` (raw `.bin`) | 78 756 B | `0e0302e91276398c374adcfb146ea4e66a25903cfddec508ac00db7970705db9` |
+| `xeltek_xc2s50e.bit` | 78 828 B | — |
+| `xeltek.syr`, `xeltek_map.map`, `xeltek.par` | reports | — |
+
+Result: 0 errors, routing complete, bitgen DRC 0 errors/warnings,
+39 slice FFs + 23 IOB FFs, 64 IOBs, 1 GCLK; 27 LUTs (Linux Map K.31) and only
+the known `Xst:29` warning (no optimization effort). The bitstream has the
+correct header and size but **differs from the live-verified 6.3i bitstream**
+(`c87e52cc…`), so it remains a candidate for a live test; it must not replace
+`OWN_FPGA_XC2S50E.BIN` without testing `cmd 2` (`INIT=1 DONE=1`) + registers
+`0x30000010..16`. NOTE: Linux Map K.31 is a different build from the original
+Windows Map K.39 in `research/sded5-fpga`, so the bitstream need not be
+identical to the original Windows 10.1 build.

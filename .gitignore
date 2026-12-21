@@ -19,3 +19,6 @@ __pycache__/
 .DS_Store
 
 *.o
+
+# ISE 10.1 installer media (6 GB)
+ISE_DS.tar

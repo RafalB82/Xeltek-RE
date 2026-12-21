@@ -43,8 +43,7 @@ dawał `DONE=0` (test: `own_stack/live/own_stack_test.log`).
 ## Build (ISE 6.3i pod Wine)
 
 ISE 6.3i (Windows, archive.org) zainstalowane w prefixie
-`/home/rafal/.wine-ise` (win32); ISE 10.1 niedostępne bez konta AMD. Pełny
-build:
+`/home/rafal/.wine-ise` (win32). Pełny build:
 
 ```bash
 /home/rafal/xeltek/own_stack/fpga/build_ise63.sh
@@ -65,3 +64,41 @@ Skrypt:
 
 Wynik: `xeltek.bin` ma dokładnie **78 756 B** i początek
 `FF FF FF FF AA 99 55 66`; po mirroringu `FF FF FF FF 55 99 AA 66`.
+
+## Build natywnym Linux ISE 10.1 (2026-12-21)
+
+W archiwum `/home/rafal/xeltek/ISE_DS.tar` (6,0 GB, `ISE_DS/`) jest pełne
+**ISE Design Suite 10.1** z instalatorem Linux i Windows. Zainstalowano je
+natywnie na Debianie (bez Wine):
+
+- media rozpakowane do `/home/rafal/ise101_dvd/ISE_DS`,
+  instalacja do `/home/rafal/ise101_inst` (8,7 GB; ISE w
+  `/home/rafal/ise101_inst/ISE`, `settings32.sh`);
+- instalator Linux `bin/lin/_setup -batch` z rejestracją
+  `registration_id=11LTAJ5ZJK3PXTUBMF0C0J6C4` (publiczny pełny ID);
+  wymagał 32-bitowych bibliotek: `libice6:i386`, `libsm6:i386`,
+  `libuuid1:i386`, `libxcursor1:i386`, `libxft2:i386`, `libxrandr2:i386`;
+- ISE 10.1 Linux jest 32-bitowe; `xst/ngdbuild/map/par/bitgen` działają
+  natywnie po `source /home/rafal/ise101_inst/ISE/settings32.sh`.
+
+Skrypt: `/home/rafal/xeltek/own_stack/fpga/build_ise101.sh`
+(`ISE_SETTINGS`, `BUILD_DIR` można nadpisać). **Nie modyfikuje** `xeltek.v`
+ani `xeltek.ucf` — ISE 10.1 przyjmuje oryginalne `inout` na portach
+wyjściowych i indeksy UCF `[n]` bez żadnych obejść. Wyniki w `ise101/`:
+
+| Plik | Rozmiar | SHA-256 |
+|---|---|---|
+| `OWN_FPGA_XC2S50E_ISE101.BIN` (format Xeltek, bity odwrócone) | 78 756 B | `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be` |
+| `xeltek_xc2s50e_standard.bin` (surowe `.bin`) | 78 756 B | `0e0302e91276398c374adcfb146ea4e66a25903cfddec508ac00db7970705db9` |
+| `xeltek_xc2s50e.bit` | 78 828 B | — |
+| `xeltek.syr`, `xeltek_map.map`, `xeltek.par` | raporty | — |
+
+Wynik: 0 błędów, routing kompletny, DRC bitgen 0 błędów/ostrzeżeń,
+39 slice FF + 23 IOB FF, 64 IOB, 1 GCLK; 27 LUT (Linux Map K.31) oraz tylko
+znane ostrzeżenie `Xst:29` (brak optimization effort). Bitstream ma poprawny
+nagłówek i rozmiar, ale **różni się od zweryfikowanego na żywo bitstreamu z
+6.3i** (`c87e52cc…`), więc nadal jest kandydatem do testu na żywo; nie
+zastępuje `OWN_FPGA_XC2S50E.BIN` bez testu `cmd 2` (`INIT=1 DONE=1`) +
+rejestry `0x30000010..16`. UWAGA: Linux Map K.31 to inny build niż oryginalny
+Windows Map K.39 z `research/sded5-fpga`, więc bitstream nie musi być
+identyczny z oryginalnym buildem Windows 10.1.

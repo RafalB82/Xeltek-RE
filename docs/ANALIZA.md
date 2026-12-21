@@ -595,3 +595,12 @@ Szczegóły: `own_stack/README.md`, log: `own_stack/live/own_stack_test.log`.
   pod Wine); pin-driver z `xeltek.v` działa z rejestrami `0x30000010..16`.
 - Dla pełnej aktualizacji można użyć własnego `.usb` + `OWN_FPGA_XC2S50E.BIN`
   zamiast stockowego `GENERAL~.BIN`.
+- **ISE 10.1 (natywny Linux, 2026-12-21):** z archiwum `ISE_DS.tar` (pełne
+  ISE Design Suite 10.1) zainstalowano natywnie Linux ISE 10.1
+  (`/home/rafal/ise101_inst/ISE`). `own_stack/fpga/build_ise101.sh` buduje
+  **niezmodyfikowane** `xeltek.v`/`xeltek.ucf` bez obejść (`inout` porty
+  wyjściowe i UCF `[n]` akceptowane); wynik `own_stack/fpga/ise101/`:
+  `OWN_FPGA_XC2S50E_ISE101.BIN` (78 756 B, SHA-256
+  `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`),
+  0 błędów, DRC 0, routing kompletny. Bitstream różni się od działającego
+  `OWN_FPGA_XC2S50E.BIN` z 6.3i — czeka na test na żywo (sprzęt wyłączony).

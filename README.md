@@ -65,6 +65,13 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 - **XC2S50 vs XC2S50E:** public `sded5.mcs` is 69 900 B (XC2S50) and leaves
   `DONE=0` on the XC2S50E board; rebuilding `xeltek.v` for `xc2s50e-6ft256`
   in ISE 6.3i yields a valid 78 756 B bitstream (`OWN_FPGA_XC2S50E.BIN`).
+- **Native Linux ISE 10.1:** the full ISE Design Suite 10.1 DVD from
+  `ISE_DS.tar` was installed natively (`/home/rafal/ise101_inst/ISE`);
+  `own_stack/fpga/build_ise101.sh` builds the original `xeltek.v`/`xeltek.ucf`
+  without any source/UCF patches and produces candidate
+  `own_stack/fpga/ise101/OWN_FPGA_XC2S50E_ISE101.BIN` (78 756 B, SHA-256
+  `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`),
+  awaiting live verification (different hash from the verified 6.3i image).
 - **Open hardware work:** 48-pin DIP ZIF socket pinout and the 8 socket lines
   not present in `xeltek.v`; the next step is the test bitstream + passive
   fixture described in `docs/PLAN_TESTU_PINOUTU.md`. `own_stack` does not yet

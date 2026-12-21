@@ -41,7 +41,12 @@ loaded through `loader.bin`). Source materials: public project `beketata/sded5-*
     SHA-256 `c87e52cc23094798af5657af224a0c4876294c9f9fc2b4453676907bc134d9ed`,
   - `xeltek_xc2s50e_standard.bin`, `xeltek_xc2s50e.bit`,
   - `build_ise63.sh` — reproducible build (ISE 6.3i under Wine),
-  - `README.md` (PL) / `README.en.md` (EN) — ISE 6.3i/Wine setup and build pipeline.
+  - `build_ise101.sh` + `ise101/` — **unmodified** source build with native
+    Linux ISE 10.1 (`OWN_FPGA_XC2S50E_ISE101.BIN`, 78 756 B, SHA-256
+    `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`;
+    live-test candidate, different hash from the verified 6.3i image),
+  - `README.md` (PL) / `README.en.md` (EN) — ISE 6.3i/Wine, ISE 10.1 Linux
+    setup and build pipeline.
 
 ## Build
 

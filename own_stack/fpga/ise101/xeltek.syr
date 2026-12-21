@@ -1,0 +1,340 @@
+Release 10.1 - xst K.31 (lin)
+Copyright (c) 1995-2008 Xilinx, Inc.  All rights reserved.
+--> 
+
+TABLE OF CONTENTS
+  1) Synthesis Options Summary
+  2) HDL Compilation
+  3) Design Hierarchy Analysis
+  4) HDL Analysis
+  5) HDL Synthesis
+     5.1) HDL Synthesis Report
+  6) Advanced HDL Synthesis
+     6.1) Advanced HDL Synthesis Report
+  7) Low Level Synthesis
+  8) Partition Report
+  9) Final Report
+     9.1) Device utilization summary
+     9.2) Partition Resource Summary
+     9.3) TIMING REPORT
+
+
+=========================================================================
+*                      Synthesis Options Summary                        *
+=========================================================================
+---- Source Parameters
+Input File Name                    : "xeltek.v"
+Input Format                       : VERILOG
+
+---- Target Parameters
+Output File Name                   : "xeltek"
+Output Format                      : NGC
+Target Device                      : xc2s50e-6ft256
+
+---- Source Options
+Top Module Name                    : xeltek
+
+=========================================================================
+
+WARNING:Xst:29 - Optimization Effort not specified
+The following parameters have been added:
+Optimization Goal                  : SPEED
+Optimization Effort                : 1
+
+=========================================================================
+
+=========================================================================
+*                          HDL Compilation                              *
+=========================================================================
+Compiling verilog file "xeltek.v" in library work
+Module <xeltek> compiled
+No errors in compilation
+Analysis of file <"xeltek.v"> succeeded.
+ 
+
+=========================================================================
+*                     Design Hierarchy Analysis                         *
+=========================================================================
+Analyzing hierarchy for module <xeltek> in library <work>.
+
+
+=========================================================================
+*                            HDL Analysis                               *
+=========================================================================
+Analyzing top module <xeltek>.
+Module <xeltek> is correct for synthesis.
+ 
+
+=========================================================================
+*                           HDL Synthesis                               *
+=========================================================================
+
+Performing bidirectional port resolution...
+
+Synthesizing Unit <xeltek>.
+    Related source file is "xeltek.v".
+    Found 16-bit tristate buffer for signal <D_io>.
+    Found 17-bit tristate buffer for signal <SOCKET_ADDR_o>.
+    Found 1-bit tristate buffer for signal <SOCKET_CE_o_n>.
+    Found 16-bit tristate buffer for signal <SOCKET_DATA_io>.
+    Found 1-bit tristate buffer for signal <SOCKET_ID0_o_n>.
+    Found 1-bit tristate buffer for signal <SOCKET_LOCK_o_n>.
+    Found 1-bit tristate buffer for signal <SOCKET_OE_o_n>.
+    Found 1-bit tristate buffer for signal <SOCKET_RSTIN_o_n>.
+    Found 1-bit tristate buffer for signal <SOCKET_WE_o_n>.
+    Found 16-bit register for signal <addr_reg>.
+    Found 4-bit register for signal <control_reg>.
+    Found 16-bit register for signal <data_reg>.
+    Found 1-bit register for signal <enable_reg>.
+    Summary:
+	inferred  37 D-type flip-flop(s).
+	inferred  55 Tristate(s).
+Unit <xeltek> synthesized.
+
+
+=========================================================================
+HDL Synthesis Report
+
+Macro Statistics
+# Registers                                            : 4
+ 1-bit register                                        : 1
+ 16-bit register                                       : 2
+ 4-bit register                                        : 1
+# Tristates                                            : 25
+ 1-bit tristate buffer                                 : 23
+ 16-bit tristate buffer                                : 2
+
+=========================================================================
+
+=========================================================================
+*                       Advanced HDL Synthesis                          *
+=========================================================================
+
+Loading device for application Rf_Device from file '2s50e.nph' in environment /home/rafal/ise101_inst/ISE.
+
+=========================================================================
+Advanced HDL Synthesis Report
+
+Macro Statistics
+# Registers                                            : 37
+ Flip-Flops                                            : 37
+
+=========================================================================
+
+=========================================================================
+*                         Low Level Synthesis                           *
+=========================================================================
+
+Optimizing unit <xeltek> ...
+
+Mapping all equations...
+Building and optimizing final netlist ...
+FlipFlop enable_reg has been replicated 2 time(s)
+FlipFlop enable_reg has been replicated 23 time(s) to handle iob=true attribute.
+
+Final Macro Processing ...
+
+=========================================================================
+Final Register Report
+
+Macro Statistics
+# Registers                                            : 62
+ Flip-Flops                                            : 62
+
+=========================================================================
+
+=========================================================================
+*                           Partition Report                             *
+=========================================================================
+
+Partition Implementation Status
+-------------------------------
+
+  No Partitions were found in this design.
+
+-------------------------------
+
+=========================================================================
+*                            Final Report                               *
+=========================================================================
+Final Results
+Top Level Output File Name         : xeltek
+Output Format                      : NGC
+Optimization Goal                  : SPEED
+Keep Hierarchy                     : no
+
+Design Statistics
+# IOs                              : 65
+
+Cell Usage :
+# BELS                             : 31
+#      GND                         : 1
+#      LUT2                        : 1
+#      LUT3                        : 1
+#      LUT4                        : 25
+#      MUXF5                       : 2
+#      VCC                         : 1
+# FlipFlops/Latches                : 62
+#      FDE                         : 62
+# Clock Buffers                    : 1
+#      BUFGP                       : 1
+# IO Buffers                       : 64
+#      IBUF                        : 9
+#      IOBUF                       : 32
+#      OBUFT                       : 23
+=========================================================================
+
+Device utilization summary:
+---------------------------
+
+Selected Device : 2s50eft256-6 
+
+ Number of Slices:                       24  out of    768     3%  
+ Number of Slice Flip Flops:             39  out of   1536     2%  
+ Number of 4 input LUTs:                 27  out of   1536     1%  
+ Number of IOs:                          65
+ Number of bonded IOBs:                  65  out of    178    36%  
+    IOB Flip Flops:                      23
+ Number of GCLKs:                         1  out of      4    25%  
+
+---------------------------
+Partition Resource Summary:
+---------------------------
+
+  No Partitions were found in this design.
+
+---------------------------
+
+
+=========================================================================
+TIMING REPORT
+
+NOTE: THESE TIMING NUMBERS ARE ONLY A SYNTHESIS ESTIMATE.
+      FOR ACCURATE TIMING INFORMATION PLEASE REFER TO THE TRACE REPORT
+      GENERATED AFTER PLACE-and-ROUTE.
+
+Clock Information:
+------------------
+-----------------------------------+------------------------+-------+
+Clock Signal                       | Clock buffer(FF name)  | Load  |
+-----------------------------------+------------------------+-------+
+NWE_i_n                            | BUFGP                  | 62    |
+-----------------------------------+------------------------+-------+
+
+Asynchronous Control Signals Information:
+----------------------------------------
+No asynchronous control signals found in this design
+
+Timing Summary:
+---------------
+Speed Grade: -6
+
+   Minimum period: 6.097ns (Maximum Frequency: 164.015MHz)
+   Minimum input arrival time before clock: 8.410ns
+   Maximum output required time after clock: 10.235ns
+   Maximum combinational path delay: 13.765ns
+
+Timing Detail:
+--------------
+All values displayed in nanoseconds (ns)
+
+=========================================================================
+Timing constraint: Default period analysis for Clock 'NWE_i_n'
+  Clock period: 6.097ns (frequency: 164.015MHz)
+  Total number of paths / destination ports: 36 / 36
+-------------------------------------------------------------------------
+Delay:               6.097ns (Levels of Logic = 1)
+  Source:            enable_reg_1 (FF)
+  Destination:       addr_reg_0 (FF)
+  Source Clock:      NWE_i_n rising
+  Destination Clock: NWE_i_n rising
+
+  Data Path: enable_reg_1 to addr_reg_0
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     FDE:C->Q              2   0.992   1.150  enable_reg_1 (enable_reg_1)
+     LUT4:I2->O           16   0.468   2.800  addr_reg_not00011 (addr_reg_not0001)
+     FDE:CE                    0.687          addr_reg_0
+    ----------------------------------------
+    Total                      6.097ns (2.147ns logic, 3.950ns route)
+                                       (35.2% logic, 64.8% route)
+
+=========================================================================
+Timing constraint: Default OFFSET IN BEFORE for Clock 'NWE_i_n'
+  Total number of paths / destination ports: 434 / 124
+-------------------------------------------------------------------------
+Offset:              8.410ns (Levels of Logic = 3)
+  Source:            A_i<5> (PAD)
+  Destination:       enable_reg (FF)
+  Destination Clock: NWE_i_n rising
+
+  Data Path: A_i<5> to enable_reg
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     IBUF:I->O             3   0.797   1.320  A_i_5_IBUF (A_i_5_IBUF)
+     LUT4:I0->O            4   0.468   1.520  enable_reg_cmp_eq000011 (N18)
+     LUT3:I0->O           26   0.468   3.150  enable_reg_cmp_eq00002 (enable_reg_cmp_eq0000)
+     FDE:CE                    0.687          enable_reg
+    ----------------------------------------
+    Total                      8.410ns (2.420ns logic, 5.990ns route)
+                                       (28.8% logic, 71.2% route)
+
+=========================================================================
+Timing constraint: Default OFFSET OUT AFTER for Clock 'NWE_i_n'
+  Total number of paths / destination ports: 108 / 55
+-------------------------------------------------------------------------
+Offset:              10.235ns (Levels of Logic = 2)
+  Source:            control_reg_1 (FF)
+  Destination:       SOCKET_DATA_io<15> (PAD)
+  Source Clock:      NWE_i_n rising
+
+  Data Path: control_reg_1 to SOCKET_DATA_io<15>
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     FDE:C->Q              2   0.992   1.150  control_reg_1 (control_reg_1)
+     LUT2:I0->O           16   0.468   2.800  SOCKET_DATA_io_and0000_inv1 (SOCKET_DATA_io_and0000_inv)
+     IOBUF:T->IO               4.825          SOCKET_DATA_io_15_IOBUF (SOCKET_DATA_io<15>)
+    ----------------------------------------
+    Total                     10.235ns (6.285ns logic, 3.950ns route)
+                                       (61.4% logic, 38.6% route)
+
+=========================================================================
+Timing constraint: Default path analysis
+  Total number of paths / destination ports: 282 / 16
+-------------------------------------------------------------------------
+Delay:               13.765ns (Levels of Logic = 6)
+  Source:            A_i<2> (PAD)
+  Destination:       D_io<0> (PAD)
+
+  Data Path: A_i<2> to D_io<0>
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     IBUF:I->O             6   0.797   1.850  A_i_2_IBUF (A_i_2_IBUF)
+     LUT4:I3->O            1   0.468   0.920  D_io_mux0000<0>2_SW0 (N19)
+     LUT4:I3->O           17   0.468   2.850  D_io_mux0000<0>2 (N16)
+     LUT4:I2->O            1   0.468   0.000  D_io_mux0000<0>3 (D_io_mux0000<0>1)
+     MUXF5:I0->O           1   0.422   0.920  D_io_mux0000<0>_f5 (D_io_0_IOBUF)
+     IOBUF:I->IO               4.602          D_io_0_IOBUF (D_io<0>)
+    ----------------------------------------
+    Total                     13.765ns (7.225ns logic, 6.540ns route)
+                                       (52.5% logic, 47.5% route)
+
+=========================================================================
+
+
+Total REAL time to Xst completion: 1.00 secs
+Total CPU time to Xst completion: 0.80 secs
+ 
+--> 
+
+
+Total memory usage is 131724 kilobytes
+
+Number of errors   :    0 (   0 filtered)
+Number of warnings :    1 (   0 filtered)
+Number of infos    :    0 (   0 filtered)
+
