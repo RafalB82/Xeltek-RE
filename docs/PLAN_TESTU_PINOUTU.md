@@ -135,3 +135,8 @@ statyczny/zasilanie/masa i sprawdzić ciągłość/multimetrem lub ścieżką
   `own_stack/live/pinout/pinmap_*.log`).
 - **Aliasowanie D14:** FPGA widzi `NWE` także dla zapisów D14 `0x10000000`
   (A_i=12/13,14,16,22), więc rejestry zapisywalne FPGA muszą omijać te adresy.
+
+- **Mapa kanałów stockowego `GENERAL~` (2026-12-23):** dotykanie pinów 1..48
+  do GND przy wszystkich kanałach `state=2` (BIAS=3,3 V) dało kolejność
+  `CH00..CH23` dla pinów 1..24 i `CH47..CH24` dla pinów 25..48. Pełna mapa
+  kanał→pin→ball: `own_stack/fpga/pinout/stock_general_channel_map.csv`.

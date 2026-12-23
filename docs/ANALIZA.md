@@ -619,3 +619,7 @@ Szczegóły: `own_stack/README.md`, log: `own_stack/live/own_stack_test.log`.
   gniazdem SP611S); `xeltek_test48` przeszedł 48/48 linii (wzorce, walking-1,
   walking OE, Hi-Z przy BIAS=3,3 V); pełna mapa DIP 1..48→ball:
   `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`.
+- **Mapa kanałów stockowego `GENERAL~` (2026-12-23):** przy `GENERAL~`
+  kanały 0..23 odpowiadają pinom 1..24 (rosnąco), a kanały 47..24 pinom
+  25..48 (malejąco). Pełna mapa kanał→pin→ball:
+  `own_stack/fpga/pinout/stock_general_channel_map.csv`.

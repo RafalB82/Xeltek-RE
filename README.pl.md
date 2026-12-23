@@ -78,7 +78,9 @@ Wszystko wyprowadzono ze statycznej analizy oprogramowania producenta, testów n
   `own_stack/fpga/pinout/` zawiera `xeltek_probe` (152 wolne wejścia FT256;
   zidentyfikowane właściwe 48 balli gniazda), `xeltek_test48` (test 48 linii
   IOBUF z OE/OUT/IN; 48/48 linii przeszło przy BIAS=3,3 V), pełną mapę pinów
-  DIP 1..48 → ball (`sp611s_socket_pinmap.csv`) oraz ustalenie o aliasowaniu
+  DIP 1..48 → ball (`sp611s_socket_pinmap.csv`), mapę kanałów stockowego
+  `GENERAL~` (`stock_general_channel_map.csv`: piny 1..24 → CH00..CH23,
+  piny 25..48 → CH47..CH24) oraz ustalenie o aliasowaniu
   D14/USB na EBI (rejestry zapisywalne w FPGA muszą omijać `A_i` 12, 13, 14,
   16, 22). 40-liniowa mapa socketu w `research/sded5-fpga/xeltek.ucf` nie
   opisuje SP611S (tylko 14/40 balli się zgadza). Szczegóły:

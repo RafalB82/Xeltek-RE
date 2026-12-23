@@ -101,6 +101,23 @@ USB High-Speed, własny `own_stack`). Logi: `../../live/pinout/`.
 | 47 | B | 8 | F2 |
 | 48 | B | 4 | E4 |
 
+## Mapa kanałów stockowego `GENERAL~` (2026-12-23)
+
+Przy `GENERAL~.BIN` (wszystkie kanały w stanie 2 = wejście z pull-upem,
+BIAS=3,3 V, dotykanie fizycznych pinów 1..48 do GND) kolejność kanałów była
+następująca (log `../../live/pinout/stock_channel_map7.log`):
+
+- piny **1..24 → CH00..CH23** (rosnąco; pin N → CH[N−1]),
+- piny **25..48 → CH47, CH46, …, CH24** (malejąco; pin 25 → CH47,
+  pin 48 → CH24, czyli CH = 72 − pin).
+
+Pełna mapa kanał→pin DIP→ball: `stock_general_channel_map.csv`
+(`channel,dip_pin,bank,bit,ball`) oraz odwrotna `stock_general_ball2channel.csv`.
+Przykłady: `CH00 → pin1 → A5`, `CH23 → pin24 → E1`, `CH24 → pin48 → E4`,
+`CH47 → pin25 → L2`. Mapa balli została dodatkowo potwierdzona kontrolnie na
+`xeltek_test48`: pin 1 → A5, pin 24 → E1, pin 25 → L2, pin 48 → E4
+(log `../../live/pinout/pin_contact_check2.log`).
+
 ## Pliki
 
 | Plik | Znaczenie |
@@ -109,6 +126,8 @@ USB High-Speed, własny `own_stack`). Logi: `../../live/pinout/`.
 | `xeltek_test48.v/.ucf`, `out/xeltek_test48.BIN` | test 48 linii gniazda (3×16 banki); `xeltek_test48_map.txt` mapuje bank/bit→ball |
 | `sp611s_socket_pinmap.csv` | `dip_pin,bank,bit,ball` |
 | `sp611s_socket_ball2pin.csv` | `ball,dip_pin,bank,bit` |
+| `stock_general_channel_map.csv` | `channel,dip_pin,bank,bit,ball` (mapa kanałów `GENERAL~`) |
+| `stock_general_ball2channel.csv` | `ball,channel,dip_pin,bank,bit` |
 | `build_pinout.sh` | budowa obu bitstreamów natywnym ISE 10.1 (bez modyfikacji UCF/źródeł) |
 | `out/` | bitstreamy Xeltek (bity odwrócone w bajcie), `.bit`, raporty map/par/syr |
 

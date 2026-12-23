@@ -78,7 +78,9 @@ tests on the programmer, and the public `beketata/sded5-*` project.
   `own_stack/fpga/pinout/` contains `xeltek_probe` (152 free FT256 inputs;
   identified the actual 48 socket balls), `xeltek_test48` (48-line IOBUF test
   with OE/OUT/IN; 48/48 lines passed at 3.3 V bias), the full DIP pin 1..48 →
-  ball map (`sp611s_socket_pinmap.csv`), and the D14/USB EBI aliasing finding
+  ball map (`sp611s_socket_pinmap.csv`), the stock `GENERAL~` channel map
+  (`stock_general_channel_map.csv`: pins 1..24 → CH00..CH23, pins 25..48 →
+  CH47..CH24), and the D14/USB EBI aliasing finding
   (writable FPGA registers must avoid `A_i` 12, 13, 14, 16, 22). The 40-line
   socket map in `research/sded5-fpga/xeltek.ucf` is not valid for SP611S (only
   14/40 balls match). Details: `own_stack/fpga/pinout/README.md`.

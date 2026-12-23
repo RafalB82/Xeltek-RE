@@ -47,8 +47,9 @@ loaded through `loader.bin`). Source materials: public project `beketata/sded5-*
     **verified live 2026-12-23**, different hash from the 6.3i image),
   - `pinout/` — `xeltek_probe` (152 FT256 inputs), `xeltek_test48` (48 socket
     lines, 3×16 OE/OUT/IN banks), `sp611s_socket_pinmap.csv` /
-    `sp611s_socket_ball2pin.csv` maps and the D14 aliasing notes;
-    `README.md` / `README.en.md` inside `pinout/`,
+    `sp611s_socket_ball2pin.csv` maps, stock channel maps
+    `stock_general_channel_map.csv` / `stock_general_ball2channel.csv`
+    and the D14 aliasing notes; `README.md` / `README.en.md` inside `pinout/`,
   - `README.md` (PL) / `README.en.md` (EN) — ISE 6.3i/Wine, ISE 10.1 Linux
     setup and build pipeline.
 

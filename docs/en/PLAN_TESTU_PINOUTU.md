@@ -129,3 +129,8 @@ and check continuity/with a multimeter or through the `SOCKET_Keys` path.
   `own_stack/live/pinout/pinmap_*.log`).
 - **D14 aliasing:** the FPGA sees `NWE` also for D14 writes at `0x10000000`
   (A_i=12/13,14,16,22), so writable FPGA registers must avoid those addresses.
+
+- **Stock `GENERAL~` channel map (2026-12-23):** touching pins 1..48 to GND
+  with all channels `state=2` (BIAS=3.3 V) produced `CH00..CH23` for pins
+  1..24 and `CH47..CH24` for pins 25..48. Full channel→pin→ball map:
+  `own_stack/fpga/pinout/stock_general_channel_map.csv`.

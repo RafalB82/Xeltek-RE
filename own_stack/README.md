@@ -48,8 +48,9 @@ firmware ładowany przez `loader.bin`). Materiały źródłowe: publiczny projek
     **zweryfikowany na żywo 2026-12-23**, inny hash niż 6.3i),
   - `pinout/` — `xeltek_probe` (152 wejścia FT256), `xeltek_test48` (48 linii
     gniazda, 3×16 banki OE/OUT/IN), mapy `sp611s_socket_pinmap.csv` /
-    `sp611s_socket_ball2pin.csv` i opis aliasowania D14;
-    `README.md` / `README.en.md` w `pinout/`,
+    `sp611s_socket_ball2pin.csv`, mapy stockowych kanałów
+    `stock_general_channel_map.csv` / `stock_general_ball2channel.csv`
+    i opis aliasowania D14; `README.md` / `README.en.md` w `pinout/`,
   - `README.md` — szczegóły instalacji ISE 6.3i/Wine, ISE 10.1 Linux i build pipeline.
 
 ## Budowa

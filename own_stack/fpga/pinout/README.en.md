@@ -102,6 +102,23 @@ High-Speed, own `own_stack`). Logs: `../../live/pinout/`.
 | 47 | B | 8 | F2 |
 | 48 | B | 4 | E4 |
 
+## Stock `GENERAL~` channel map (2026-12-23)
+
+With `GENERAL~.BIN` (all channels in state 2 = input with pull-up, BIAS=3.3 V,
+touching physical pins 1..48 to GND) the channel order was
+(log `../../live/pinout/stock_channel_map7.log`):
+
+- pins **1..24 → CH00..CH23** (ascending; pin N → CH[N−1]),
+- pins **25..48 → CH47, CH46, …, CH24** (descending; pin 25 → CH47,
+  pin 48 → CH24, i.e. CH = 72 − pin).
+
+Full channel→DIP pin→ball map: `stock_general_channel_map.csv`
+(`channel,dip_pin,bank,bit,ball`) and the inverse
+`stock_general_ball2channel.csv`. Examples: `CH00 → pin1 → A5`,
+`CH23 → pin24 → E1`, `CH24 → pin48 → E4`, `CH47 → pin25 → L2`. The ball map
+was re-checked with `xeltek_test48`: pin 1 → A5, pin 24 → E1, pin 25 → L2,
+pin 48 → E4 (log `../../live/pinout/pin_contact_check2.log`).
+
 ## Files
 
 | File | Meaning |
@@ -110,6 +127,8 @@ High-Speed, own `own_stack`). Logs: `../../live/pinout/`.
 | `xeltek_test48.v/.ucf`, `out/xeltek_test48.BIN` | 48-line socket test (3×16 banks); `xeltek_test48_map.txt` maps bank/bit→ball |
 | `sp611s_socket_pinmap.csv` | `dip_pin,bank,bit,ball` |
 | `sp611s_socket_ball2pin.csv` | `ball,dip_pin,bank,bit` |
+| `stock_general_channel_map.csv` | `channel,dip_pin,bank,bit,ball` (stock `GENERAL~` channel map) |
+| `stock_general_ball2channel.csv` | `ball,channel,dip_pin,bank,bit` |
 | `build_pinout.sh` | builds both bitstreams with native ISE 10.1 (unmodified sources/UCF) |
 | `out/` | Xeltek-format bitstreams (byte-bit reversed), `.bit`, map/par/syr reports |
 

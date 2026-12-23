@@ -1,0 +1,33 @@
+device: bus=1 addr=10 speed=3
+cmd7: 01000000000000000000000000000000
+bitstream: /tmp/sp611probe/own_stack/fpga/pinout/out/xeltek_test48.BIN (78756 B)
+  cmd2 status=3 info=0x0013 (124.9 ms) INIT=1 DONE=1
+baseline: INA=ffff INB=ffff INC=ffff
+Touch DIP pins 1..48 to GND in order; release between touches.
+Each 1->0 transition prints bank/bit + FT256 ball.
+t= 21.550s A2  ball=A5  1->0
+t= 22.189s A2  ball=A5  0->1
+t= 23.624s A2  ball=A5  1->0
+t= 23.701s A2  ball=A5  0->1
+t= 23.740s A2  ball=A5  1->0
+t= 23.780s A2  ball=A5  0->1
+t= 23.800s A2  ball=A5  1->0
+t= 25.429s A2  ball=A5  0->1
+t= 26.729s B1  ball=E1  1->0
+t= 26.787s B1  ball=E1  0->1
+t= 26.884s B1  ball=E1  1->0
+t= 26.923s B1  ball=E1  0->1
+t= 26.942s B1  ball=E1  1->0
+t= 27.040s B1  ball=E1  0->1
+t= 27.156s B1  ball=E1  1->0
+t= 28.940s B1  ball=E1  0->1
+t= 30.571s C11 ball=L2  1->0
+t= 30.668s C11 ball=L2  0->1
+t= 30.707s C11 ball=L2  1->0
+t= 32.277s C11 ball=L2  0->1
+t= 32.471s C11 ball=L2  1->0
+t= 32.510s C11 ball=L2  0->1
+t= 34.061s B4  ball=E4  1->0
+t= 36.059s B4  ball=E4  0->1
+t= 36.078s B4  ball=E4  1->0
+t= 36.175s B4  ball=E4  0->1

@@ -1,0 +1,603 @@
+device: bus=1 addr=10 speed=3
+cmd7: 01000000000000000000000000000000
+bitstream: /tmp/sp611probe/nsp61x_2026-01-29/unpacked/USBLIB/GENERAL~.BIN (78756 B)
+  cmd2 status=3 info=0x0013 (124.8 ms) INIT=1 DONE=1
+baseline (all state=2, BIAS=3.3V): ffffffffffff (ones=48/48)
+Touch DIP pins 1..48 to GND in order; release between touches.
+Log: t=...s channel 1->0/0->1
+hb t=  1.001s cycles=69 bits=ffffffffffff
+hb t=  2.014s cycles=139 bits=ffffffffffff
+hb t=  3.021s cycles=205 bits=ffffffffffff
+hb t=  4.031s cycles=275 bits=ffffffffffff
+hb t=  5.040s cycles=345 bits=ffffffffffff
+hb t=  6.051s cycles=415 bits=ffffffffffff
+hb t=  7.060s cycles=485 bits=ffffffffffff
+hb t=  8.071s cycles=555 bits=ffffffffffff
+hb t=  9.084s cycles=625 bits=ffffffffffff
+hb t= 10.096s cycles=695 bits=ffffffffffff
+hb t= 11.108s cycles=765 bits=ffffffffffff
+hb t= 12.117s cycles=835 bits=ffffffffffff
+hb t= 13.126s cycles=905 bits=ffffffffffff
+hb t= 14.137s cycles=975 bits=ffffffffffff
+hb t= 15.148s cycles=1045 bits=ffffffffffff
+hb t= 16.158s cycles=1115 bits=ffffffffffff
+hb t= 17.169s cycles=1185 bits=ffffffffffff
+hb t= 18.178s cycles=1255 bits=ffffffffffff
+hb t= 19.189s cycles=1325 bits=ffffffffffff
+hb t= 20.202s cycles=1395 bits=ffffffffffff
+hb t= 21.211s cycles=1465 bits=ffffffffffff
+t= 22.062s CH00 1->0
+t= 22.091s CH00 0->1
+t= 22.149s CH00 1->0
+hb t= 22.221s cycles=1535 bits=fffffffffffe
+hb t= 23.230s cycles=1605 bits=fffffffffffe
+t= 23.518s CH00 0->1
+t= 23.547s CH00 1->0
+t= 23.591s CH00 0->1
+t= 24.139s CH01 1->0
+hb t= 24.240s cycles=1675 bits=fffffffffffd
+t= 24.255s CH01 0->1
+t= 24.543s CH01 1->0
+hb t= 25.250s cycles=1745 bits=fffffffffffd
+t= 25.437s CH01 0->1
+hb t= 26.260s cycles=1815 bits=ffffffffffff
+hb t= 27.269s cycles=1885 bits=ffffffffffff
+t= 27.312s CH02 1->0
+t= 27.355s CH02 0->1
+t= 27.586s CH02 1->0
+t= 27.759s CH02 0->1
+t= 27.774s CH02 1->0
+hb t= 28.279s cycles=1955 bits=fffffffffffb
+t= 28.524s CH02 0->1
+t= 28.639s CH02 1->0
+t= 28.668s CH02 0->1
+hb t= 29.290s cycles=2025 bits=ffffffffffff
+t= 29.679s CH03 1->0
+t= 30.025s CH03 0->1
+t= 30.170s CH03 1->0
+hb t= 30.300s cycles=2095 bits=fffffffffff7
+t= 30.531s CH03 0->1
+t= 30.963s CH03 1->0
+t= 31.021s CH03 0->1
+t= 31.281s CH03 1->0
+hb t= 31.310s cycles=2165 bits=fffffffffff7
+t= 31.338s CH03 0->1
+t= 31.511s CH03 1->0
+t= 31.771s CH03 0->1
+hb t= 32.320s cycles=2235 bits=ffffffffffff
+t= 33.142s CH03 1->0
+hb t= 33.329s cycles=2305 bits=fffffffffff7
+t= 33.416s CH03 0->1
+t= 33.546s CH03 1->0
+t= 33.719s CH03 0->1
+t= 33.806s CH03 1->0
+t= 33.935s CH03 0->1
+hb t= 34.339s cycles=2375 bits=ffffffffffff
+hb t= 35.349s cycles=2445 bits=ffffffffffff
+t= 35.450s CH03 1->0
+t= 35.464s CH03 0->1
+t= 35.594s CH03 1->0
+hb t= 36.359s cycles=2515 bits=fffffffffff7
+t= 36.980s CH03 0->1
+hb t= 37.371s cycles=2585 bits=ffffffffffff
+t= 37.531s CH04 1->0
+t= 37.545s CH04 0->1
+t= 37.618s CH04 1->0
+t= 37.647s CH04 0->1
+t= 37.778s CH04 1->0
+hb t= 38.385s cycles=2655 bits=ffffffffffef
+t= 39.178s CH04 0->1
+hb t= 39.396s cycles=2725 bits=ffffffffffff
+t= 40.147s CH05 1->0
+hb t= 40.408s cycles=2795 bits=ffffffffffdf
+hb t= 41.419s cycles=2865 bits=ffffffffffdf
+t= 41.462s CH05 0->1
+t= 41.506s CH05 1->0
+t= 41.578s CH05 0->1
+hb t= 42.429s cycles=2935 bits=ffffffffffbf
+t= 42.429s CH06 1->0
+t= 42.473s CH06 0->1
+t= 42.502s CH06 1->0
+t= 42.559s CH06 0->1
+t= 42.646s CH06 1->0
+hb t= 43.439s cycles=3005 bits=ffffffffffbf
+t= 43.641s CH06 0->1
+t= 44.377s CH07 1->0
+t= 44.434s CH07 0->1
+hb t= 44.449s cycles=3075 bits=ffffffffffff
+t= 44.680s CH07 1->0
+hb t= 45.459s cycles=3145 bits=ffffffffff7f
+t= 45.850s CH07 0->1
+hb t= 46.470s cycles=3215 bits=ffffffffffff
+t= 46.686s CH08 1->0
+hb t= 47.479s cycles=3285 bits=fffffffffeff
+t= 48.316s CH08 0->1
+t= 48.446s CH08 1->0
+t= 48.475s CH08 0->1
+hb t= 48.490s cycles=3355 bits=ffffffffffff
+t= 49.197s CH09 1->0
+t= 49.255s CH09 0->1
+t= 49.298s CH09 1->0
+t= 49.442s CH09 0->1
+t= 49.471s CH09 1->0
+hb t= 49.500s cycles=3425 bits=fffffffffdff
+t= 49.545s CH09 0->1
+t= 49.559s CH09 1->0
+t= 49.574s CH09 0->1
+t= 49.704s CH09 1->0
+hb t= 50.512s cycles=3495 bits=fffffffffdff
+t= 51.017s CH09 0->1
+t= 51.031s CH09 1->0
+t= 51.103s CH09 0->1
+hb t= 51.522s cycles=3565 bits=ffffffffffff
+t= 51.899s CH10 1->0
+hb t= 52.536s cycles=3635 bits=fffffffffbff
+t= 53.214s CH10 0->1
+hb t= 53.545s cycles=3705 bits=ffffffffffff
+hb t= 54.554s cycles=3775 bits=ffffffffffff
+t= 55.261s CH11 1->0
+t= 55.333s CH11 0->1
+t= 55.348s CH11 1->0
+t= 55.362s CH11 0->1
+t= 55.391s CH11 1->0
+t= 55.449s CH11 0->1
+t= 55.492s CH11 1->0
+hb t= 55.564s cycles=3845 bits=fffffffff7ff
+t= 55.593s CH11 0->1
+t= 55.608s CH11 1->0
+t= 55.896s CH11 0->1
+t= 56.055s CH11 1->0
+t= 56.084s CH11 0->1
+t= 56.271s CH11 1->0
+t= 56.286s CH11 0->1
+t= 56.300s CH11 1->0
+t= 56.560s CH11 0->1
+hb t= 56.574s cycles=3915 bits=ffffffffffff
+hb t= 57.583s cycles=3985 bits=ffffffffffff
+t= 58.030s CH11 1->0
+t= 58.059s CH11 0->1
+t= 58.131s CH11 1->0
+t= 58.204s CH11 0->1
+hb t= 58.593s cycles=4055 bits=ffffffffffff
+t= 59.014s CH11 1->0
+t= 59.057s CH11 0->1
+t= 59.173s CH11 1->0
+hb t= 59.594s cycles=4124 bits=fffffffff7ff
+t= 60.319s CH11 0->1
+t= 60.334s CH11 1->0
+t= 60.392s CH11 0->1
+t= 60.406s CH11 1->0
+t= 60.435s CH11 0->1
+hb t= 60.608s cycles=4194 bits=ffffffffffff
+t= 60.940s CH12 1->0
+t= 61.200s CH12 0->1
+t= 61.214s CH12 1->0
+t= 61.229s CH12 0->1
+t= 61.243s CH12 1->0
+t= 61.604s CH12 0->1
+hb t= 61.618s cycles=4264 bits=ffffffffefff
+t= 61.618s CH12 1->0
+hb t= 62.626s cycles=4331 bits=ffffffffefff
+t= 62.713s CH12 0->1
+t= 63.448s CH13 1->0
+t= 63.506s CH13 0->1
+hb t= 63.636s cycles=4401 bits=ffffffffffff
+t= 63.968s CH13 1->0
+t= 64.054s CH13 0->1
+t= 64.083s CH13 1->0
+t= 64.098s CH13 0->1
+t= 64.112s CH13 1->0
+t= 64.127s CH13 0->1
+t= 64.155s CH13 1->0
+t= 64.170s CH13 0->1
+t= 64.184s CH13 1->0
+hb t= 64.646s cycles=4471 bits=ffffffffdfff
+t= 65.583s CH13 0->1
+t= 65.598s CH13 1->0
+hb t= 65.656s cycles=4541 bits=ffffffffffff
+t= 65.656s CH13 0->1
+hb t= 66.665s cycles=4611 bits=ffffffffffff
+t= 66.812s CH14 1->0
+t= 66.913s CH14 0->1
+t= 66.942s CH14 1->0
+t= 66.985s CH14 0->1
+t= 67.000s CH14 1->0
+t= 67.072s CH14 0->1
+t= 67.159s CH14 1->0
+t= 67.202s CH14 0->1
+t= 67.246s CH14 1->0
+hb t= 67.667s cycles=4680 bits=ffffffffbfff
+hb t= 68.680s cycles=4750 bits=ffffffffbfff
+t= 68.810s CH14 0->1
+t= 68.824s CH14 1->0
+t= 68.940s CH14 0->1
+t= 69.661s CH15 1->0
+hb t= 69.690s cycles=4820 bits=ffffffff7fff
+t= 69.719s CH15 0->1
+t= 69.762s CH15 1->0
+t= 69.777s CH15 0->1
+t= 69.979s CH15 1->0
+hb t= 70.700s cycles=4890 bits=ffffffff7fff
+t= 71.335s CH15 0->1
+t= 71.364s CH15 1->0
+t= 71.479s CH15 0->1
+hb t= 71.709s cycles=4960 bits=ffffffffffff
+t= 72.287s CH16 1->0
+t= 72.302s CH16 0->1
+t= 72.374s CH16 1->0
+hb t= 72.710s cycles=5027 bits=fffffffeffff
+hb t= 73.722s cycles=5097 bits=fffffffeffff
+t= 74.400s CH16 0->1
+hb t= 74.732s cycles=5167 bits=ffffffffffff
+t= 74.862s CH17 1->0
+t= 75.295s CH17 0->1
+t= 75.424s CH17 1->0
+t= 75.468s CH17 0->1
+t= 75.540s CH17 1->0
+t= 75.554s CH17 0->1
+t= 75.583s CH17 1->0
+t= 75.612s CH17 0->1
+hb t= 75.743s cycles=5237 bits=fffffffdffff
+t= 75.743s CH17 1->0
+hb t= 76.754s cycles=5307 bits=fffffffdffff
+t= 77.159s CH17 0->1
+hb t= 77.775s cycles=5376 bits=ffffffffffff
+t= 78.138s CH18 1->0
+t= 78.224s CH18 0->1
+t= 78.470s CH18 1->0
+t= 78.527s CH18 0->1
+t= 78.542s CH18 1->0
+hb t= 78.787s cycles=5445 bits=fffffffbffff
+hb t= 79.797s cycles=5515 bits=fffffffbffff
+t= 80.447s CH18 0->1
+hb t= 80.807s cycles=5585 bits=ffffffffffff
+t= 81.240s CH19 1->0
+t= 81.255s CH19 0->1
+t= 81.284s CH19 1->0
+hb t= 81.817s cycles=5655 bits=fffffff7ffff
+hb t= 82.828s cycles=5725 bits=fffffff7ffff
+t= 83.477s CH19 0->1
+hb t= 83.838s cycles=5795 bits=ffffffffffff
+t= 84.055s CH20 1->0
+t= 84.127s CH20 0->1
+t= 84.242s CH20 1->0
+hb t= 84.849s cycles=5865 bits=ffffffefffff
+t= 85.801s CH20 0->1
+hb t= 85.859s cycles=5935 bits=ffffffffffff
+t= 85.874s CH20 1->0
+t= 85.903s CH20 0->1
+hb t= 86.870s cycles=6005 bits=ffffffffffff
+t= 86.985s CH21 1->0
+t= 87.000s CH21 0->1
+t= 87.130s CH21 1->0
+hb t= 87.880s cycles=6075 bits=ffffffdfffff
+t= 88.805s CH21 0->1
+t= 88.834s CH21 1->0
+t= 88.863s CH21 0->1
+hb t= 88.892s cycles=6145 bits=ffffffdfffff
+t= 88.892s CH21 1->0
+t= 88.906s CH21 0->1
+t= 89.660s CH22 1->0
+t= 89.675s CH22 0->1
+t= 89.718s CH22 1->0
+hb t= 89.893s cycles=6214 bits=ffffffbfffff
+hb t= 90.904s cycles=6284 bits=ffffffbfffff
+t= 91.539s CH22 0->1
+hb t= 91.915s cycles=6354 bits=ffffffffffff
+t= 92.348s CH23 1->0
+hb t= 92.925s cycles=6424 bits=ffffff7fffff
+hb t= 93.936s cycles=6494 bits=ffffff7fffff
+t= 94.700s CH23 0->1
+t= 94.802s CH23 1->0
+t= 94.845s CH23 0->1
+hb t= 94.946s cycles=6564 bits=ffffffffffff
+hb t= 95.956s cycles=6634 bits=ffffffffffff
+hb t= 96.967s cycles=6704 bits=ffffffffffff
+hb t= 97.977s cycles=6774 bits=ffffffffffff
+hb t= 98.988s cycles=6844 bits=ffffffffffff
+hb t= 99.997s cycles=6914 bits=ffffffffffff
+hb t=101.007s cycles=6984 bits=ffffffffffff
+hb t=102.016s cycles=7054 bits=ffffffffffff
+hb t=103.025s cycles=7124 bits=ffffffffffff
+hb t=104.035s cycles=7194 bits=ffffffffffff
+hb t=105.046s cycles=7264 bits=ffffffffffff
+hb t=106.056s cycles=7334 bits=ffffffffffff
+hb t=107.066s cycles=7404 bits=ffffffffffff
+hb t=108.080s cycles=7474 bits=ffffffffffff
+hb t=109.093s cycles=7544 bits=ffffffffffff
+hb t=110.106s cycles=7614 bits=ffffffffffff
+hb t=111.115s cycles=7684 bits=ffffffffffff
+hb t=112.125s cycles=7754 bits=ffffffffffff
+hb t=113.136s cycles=7824 bits=ffffffffffff
+hb t=114.146s cycles=7894 bits=ffffffffffff
+hb t=115.155s cycles=7964 bits=ffffffffffff
+hb t=116.169s cycles=8034 bits=ffffffffffff
+hb t=117.181s cycles=8104 bits=ffffffffffff
+hb t=118.194s cycles=8174 bits=ffffffffffff
+hb t=119.207s cycles=8244 bits=ffffffffffff
+hb t=120.217s cycles=8314 bits=ffffffffffff
+hb t=121.227s cycles=8384 bits=ffffffffffff
+hb t=122.242s cycles=8452 bits=ffffffffffff
+hb t=123.251s cycles=8521 bits=ffffffffffff
+hb t=124.261s cycles=8591 bits=ffffffffffff
+hb t=125.273s cycles=8661 bits=ffffffffffff
+hb t=126.284s cycles=8731 bits=ffffffffffff
+hb t=127.293s cycles=8801 bits=ffffffffffff
+hb t=128.304s cycles=8871 bits=ffffffffffff
+hb t=129.313s cycles=8941 bits=ffffffffffff
+hb t=130.323s cycles=9011 bits=ffffffffffff
+hb t=131.337s cycles=9081 bits=ffffffffffff
+hb t=132.347s cycles=9151 bits=ffffffffffff
+hb t=133.357s cycles=9221 bits=ffffffffffff
+hb t=134.367s cycles=9291 bits=ffffffffffff
+hb t=135.378s cycles=9361 bits=ffffffffffff
+hb t=136.388s cycles=9431 bits=ffffffffffff
+hb t=137.397s cycles=9501 bits=ffffffffffff
+hb t=138.406s cycles=9571 bits=ffffffffffff
+hb t=139.415s cycles=9641 bits=ffffffffffff
+hb t=140.426s cycles=9711 bits=ffffffffffff
+hb t=141.436s cycles=9781 bits=ffffffffffff
+hb t=142.447s cycles=9851 bits=ffffffffffff
+hb t=143.458s cycles=9921 bits=ffffffffffff
+hb t=144.468s cycles=9991 bits=ffffffffffff
+hb t=145.477s cycles=10061 bits=ffffffffffff
+hb t=146.487s cycles=10131 bits=ffffffffffff
+hb t=147.497s cycles=10201 bits=ffffffffffff
+hb t=148.506s cycles=10271 bits=ffffffffffff
+hb t=149.516s cycles=10341 bits=ffffffffffff
+hb t=150.525s cycles=10411 bits=ffffffffffff
+hb t=151.535s cycles=10481 bits=ffffffffffff
+hb t=152.546s cycles=10551 bits=ffffffffffff
+hb t=153.556s cycles=10621 bits=ffffffffffff
+hb t=154.565s cycles=10691 bits=ffffffffffff
+hb t=155.575s cycles=10761 bits=ffffffffffff
+hb t=156.585s cycles=10831 bits=ffffffffffff
+hb t=157.596s cycles=10901 bits=ffffffffffff
+hb t=158.607s cycles=10971 bits=ffffffffffff
+hb t=159.620s cycles=11041 bits=ffffffffffff
+hb t=160.633s cycles=11111 bits=ffffffffffff
+hb t=161.646s cycles=11181 bits=ffffffffffff
+t=161.949s CH47 1->0
+hb t=162.655s cycles=11251 bits=7fffffffffff
+hb t=163.665s cycles=11321 bits=7fffffffffff
+t=164.140s CH47 0->1
+hb t=164.674s cycles=11391 bits=ffffffffffff
+hb t=165.682s cycles=11461 bits=ffffffffffff
+hb t=166.691s cycles=11531 bits=ffffffffffff
+hb t=167.701s cycles=11601 bits=ffffffffffff
+hb t=168.710s cycles=11671 bits=ffffffffffff
+hb t=169.722s cycles=11741 bits=ffffffffffff
+t=170.358s CH46 1->0
+t=170.372s CH46 0->1
+t=170.387s CH46 1->0
+hb t=170.735s cycles=11811 bits=bfffffffffff
+t=171.590s CH46 0->1
+hb t=171.736s cycles=11880 bits=ffffffffffff
+t=172.198s CH45 1->0
+hb t=172.748s cycles=11950 bits=dfffffffffff
+t=173.614s CH45 0->1
+t=173.629s CH45 1->0
+t=173.672s CH45 0->1
+hb t=173.759s cycles=12018 bits=ffffffffffff
+t=174.552s CH44 1->0
+t=174.566s CH44 0->1
+hb t=174.769s cycles=12088 bits=ffffffffffff
+t=174.927s CH44 1->0
+hb t=175.769s cycles=12157 bits=efffffffffff
+t=176.218s CH44 0->1
+hb t=176.781s cycles=12227 bits=ffffffffffff
+t=177.084s CH43 1->0
+t=177.170s CH43 0->1
+t=177.517s CH43 1->0
+hb t=177.791s cycles=12297 bits=f7ffffffffff
+t=178.598s CH43 0->1
+t=178.627s CH43 1->0
+hb t=178.800s cycles=12367 bits=f7ffffffffff
+t=178.814s CH43 0->1
+t=179.319s CH42 1->0
+t=179.391s CH42 0->1
+t=179.579s CH42 1->0
+t=179.709s CH42 0->1
+hb t=179.810s cycles=12437 bits=ffffffffffff
+t=179.839s CH42 1->0
+hb t=180.820s cycles=12507 bits=fbffffffffff
+t=180.979s CH42 0->1
+t=180.994s CH42 1->0
+t=181.254s CH42 0->1
+hb t=181.832s cycles=12577 bits=ffffffffffff
+t=181.905s CH41 1->0
+t=181.991s CH41 0->1
+t=182.006s CH41 1->0
+hb t=182.844s cycles=12647 bits=fdffffffffff
+t=183.653s CH41 0->1
+hb t=183.855s cycles=12717 bits=ffffffffffff
+t=184.447s CH40 1->0
+t=184.476s CH40 0->1
+t=184.795s CH40 1->0
+hb t=184.867s cycles=12787 bits=feffffffffff
+hb t=185.878s cycles=12857 bits=feffffffffff
+t=185.979s CH40 0->1
+t=186.022s CH40 1->0
+t=186.037s CH40 0->1
+t=186.873s CH39 1->0
+hb t=186.888s cycles=12927 bits=ff7fffffffff
+t=186.974s CH39 0->1
+t=187.104s CH39 1->0
+hb t=187.899s cycles=12997 bits=ff7fffffffff
+t=188.852s CH39 0->1
+hb t=188.910s cycles=13067 bits=ffffffffffff
+t=189.558s CH38 1->0
+hb t=189.919s cycles=13137 bits=ffbfffffffff
+t=190.135s CH38 0->1
+t=190.150s CH38 1->0
+hb t=190.928s cycles=13207 bits=ffbfffffffff
+t=191.866s CH38 0->1
+hb t=191.938s cycles=13277 bits=ffffffffffff
+t=192.803s CH37 1->0
+hb t=192.948s cycles=13347 bits=ffdfffffffff
+t=193.899s CH37 0->1
+hb t=193.957s cycles=13417 bits=ffffffffffff
+t=194.693s CH36 1->0
+t=194.910s CH36 0->1
+hb t=194.967s cycles=13487 bits=ffffffffffff
+t=194.996s CH36 1->0
+t=195.011s CH36 0->1
+t=195.040s CH36 1->0
+hb t=195.977s cycles=13557 bits=ffefffffffff
+t=196.006s CH36 0->1
+t=196.021s CH36 1->0
+t=196.093s CH36 0->1
+t=196.165s CH36 1->0
+t=196.194s CH36 0->1
+hb t=196.987s cycles=13627 bits=ffffffffffff
+t=197.031s CH35 1->0
+hb t=197.987s cycles=13695 bits=fff7ffffffff
+t=198.386s CH35 0->1
+t=198.962s CH34 1->0
+hb t=198.991s cycles=13764 bits=fffbffffffff
+t=199.121s CH34 0->1
+t=199.164s CH34 1->0
+t=199.366s CH34 0->1
+t=199.380s CH34 1->0
+hb t=200.002s cycles=13834 bits=fffbffffffff
+t=200.768s CH34 0->1
+hb t=201.013s cycles=13904 bits=ffffffffffff
+t=201.200s CH33 1->0
+t=201.316s CH33 0->1
+t=201.388s CH33 1->0
+hb t=202.023s cycles=13974 bits=fffdffffffff
+hb t=203.045s cycles=14044 bits=fffdffffffff
+t=203.146s CH33 0->1
+t=203.175s CH33 1->0
+t=203.189s CH33 0->1
+t=203.811s CH32 1->0
+hb t=204.056s cycles=14112 bits=fffeffffffff
+hb t=205.068s cycles=14182 bits=fffeffffffff
+t=205.488s CH32 0->1
+t=205.532s CH32 1->0
+t=205.590s CH32 0->1
+t=205.648s CH32 1->0
+t=205.691s CH32 0->1
+hb t=206.082s cycles=14252 bits=ffffffffffff
+t=206.255s CH31 1->0
+hb t=207.091s cycles=14322 bits=ffff7fffffff
+t=207.999s CH31 0->1
+hb t=208.101s cycles=14392 bits=ffffffffffff
+t=208.590s CH30 1->0
+hb t=209.112s cycles=14459 bits=ffffbfffffff
+hb t=210.121s cycles=14529 bits=ffffbfffffff
+t=210.453s CH30 0->1
+hb t=211.130s cycles=14599 bits=ffffffffffff
+t=211.289s CH29 1->0
+t=211.463s CH29 0->1
+t=211.592s CH29 1->0
+hb t=212.142s cycles=14669 bits=ffffdfffffff
+t=212.721s CH29 0->1
+hb t=213.154s cycles=14739 bits=ffffffffffff
+t=213.905s CH28 1->0
+hb t=214.164s cycles=14809 bits=ffffefffffff
+t=215.117s CH28 0->1
+hb t=215.174s cycles=14879 bits=ffffffffffff
+t=216.083s CH27 1->0
+hb t=216.184s cycles=14949 bits=fffff7ffffff
+t=217.165s CH27 0->1
+hb t=217.194s cycles=15019 bits=ffffffffffff
+t=217.252s CH27 1->0
+t=217.309s CH27 0->1
+hb t=218.204s cycles=15089 bits=ffffffffffff
+t=218.406s CH26 1->0
+hb t=219.215s cycles=15159 bits=fffffbffffff
+t=219.533s CH26 0->1
+hb t=220.226s cycles=15229 bits=ffffffffffff
+t=220.587s CH25 1->0
+t=220.630s CH25 0->1
+t=220.745s CH25 1->0
+hb t=221.236s cycles=15299 bits=fffffdffffff
+t=222.072s CH25 0->1
+hb t=222.246s cycles=15369 bits=fffffdffffff
+t=222.246s CH25 1->0
+t=222.260s CH25 0->1
+hb t=223.258s cycles=15438 bits=fffffeffffff
+t=223.258s CH24 1->0
+hb t=224.264s cycles=15506 bits=fffffeffffff
+t=224.669s CH24 0->1
+hb t=225.275s cycles=15576 bits=ffffffffffff
+hb t=226.287s cycles=15646 bits=ffffffffffff
+hb t=227.301s cycles=15716 bits=ffffffffffff
+hb t=228.301s cycles=15785 bits=ffffffffffff
+hb t=229.313s cycles=15853 bits=ffffffffffff
+hb t=230.323s cycles=15923 bits=ffffffffffff
+hb t=231.335s cycles=15993 bits=ffffffffffff
+hb t=232.347s cycles=16063 bits=ffffffffffff
+hb t=233.358s cycles=16133 bits=ffffffffffff
+hb t=234.368s cycles=16203 bits=ffffffffffff
+hb t=235.377s cycles=16273 bits=ffffffffffff
+hb t=236.388s cycles=16340 bits=ffffffffffff
+hb t=237.397s cycles=16410 bits=ffffffffffff
+hb t=238.407s cycles=16480 bits=ffffffffffff
+hb t=239.416s cycles=16547 bits=ffffffffffff
+hb t=240.427s cycles=16617 bits=ffffffffffff
+hb t=241.437s cycles=16687 bits=ffffffffffff
+hb t=242.448s cycles=16757 bits=ffffffffffff
+hb t=243.458s cycles=16827 bits=ffffffffffff
+hb t=244.468s cycles=16897 bits=ffffffffffff
+hb t=245.479s cycles=16967 bits=ffffffffffff
+hb t=246.488s cycles=17037 bits=ffffffffffff
+hb t=247.499s cycles=17107 bits=ffffffffffff
+hb t=248.511s cycles=17177 bits=ffffffffffff
+hb t=249.522s cycles=17247 bits=ffffffffffff
+hb t=250.532s cycles=17317 bits=ffffffffffff
+hb t=251.542s cycles=17387 bits=ffffffffffff
+hb t=252.554s cycles=17457 bits=ffffffffffff
+hb t=253.564s cycles=17527 bits=ffffffffffff
+hb t=254.574s cycles=17597 bits=ffffffffffff
+hb t=255.584s cycles=17667 bits=ffffffffffff
+hb t=256.595s cycles=17737 bits=ffffffffffff
+hb t=257.595s cycles=17806 bits=ffffffffffff
+hb t=258.606s cycles=17876 bits=ffffffffffff
+hb t=259.619s cycles=17946 bits=ffffffffffff
+hb t=260.632s cycles=18016 bits=ffffffffffff
+hb t=261.646s cycles=18086 bits=ffffffffffff
+hb t=262.659s cycles=18156 bits=ffffffffffff
+hb t=263.670s cycles=18224 bits=ffffffffffff
+hb t=264.684s cycles=18294 bits=ffffffffffff
+hb t=265.696s cycles=18364 bits=ffffffffffff
+hb t=266.709s cycles=18434 bits=ffffffffffff
+hb t=267.717s cycles=18504 bits=ffffffffffff
+hb t=268.729s cycles=18574 bits=ffffffffffff
+hb t=269.738s cycles=18644 bits=ffffffffffff
+hb t=270.750s cycles=18714 bits=ffffffffffff
+hb t=271.759s cycles=18784 bits=ffffffffffff
+hb t=272.769s cycles=18854 bits=ffffffffffff
+hb t=273.779s cycles=18924 bits=ffffffffffff
+hb t=274.790s cycles=18994 bits=ffffffffffff
+hb t=275.800s cycles=19064 bits=ffffffffffff
+hb t=276.809s cycles=19134 bits=ffffffffffff
+hb t=277.818s cycles=19204 bits=ffffffffffff
+hb t=278.829s cycles=19274 bits=ffffffffffff
+hb t=279.840s cycles=19344 bits=ffffffffffff
+hb t=280.852s cycles=19414 bits=ffffffffffff
+hb t=281.864s cycles=19484 bits=ffffffffffff
+hb t=282.873s cycles=19554 bits=ffffffffffff
+hb t=283.874s cycles=19623 bits=ffffffffffff
+hb t=284.887s cycles=19693 bits=ffffffffffff
+hb t=285.898s cycles=19763 bits=ffffffffffff
+hb t=286.909s cycles=19833 bits=ffffffffffff
+hb t=287.919s cycles=19903 bits=ffffffffffff
+hb t=288.930s cycles=19973 bits=ffffffffffff
+hb t=289.939s cycles=20043 bits=ffffffffffff
+hb t=290.951s cycles=20113 bits=ffffffffffff
+hb t=291.963s cycles=20183 bits=ffffffffffff
+hb t=292.973s cycles=20253 bits=ffffffffffff
+hb t=293.983s cycles=20323 bits=ffffffffffff
+hb t=294.993s cycles=20393 bits=ffffffffffff
+hb t=296.003s cycles=20463 bits=ffffffffffff
+hb t=297.015s cycles=20533 bits=ffffffffffff
+hb t=298.028s cycles=20603 bits=ffffffffffff
+hb t=299.037s cycles=20673 bits=ffffffffffff
+hb t=300.046s cycles=20743 bits=ffffffffffff
+hb t=301.058s cycles=20813 bits=ffffffffffff
+hb t=302.068s cycles=20883 bits=ffffffffffff
+hb t=303.078s cycles=20953 bits=ffffffffffff
+hb t=304.088s cycles=21023 bits=ffffffffffff
+hb t=305.097s cycles=21093 bits=ffffffffffff

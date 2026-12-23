@@ -614,3 +614,7 @@ log: `own_stack/live/own_stack_test.log`.
   SP611S socket); `xeltek_test48` passed 48/48 lines (patterns, walking-1,
   walking OE, Hi-Z at BIAS=3.3 V); full DIP 1..48→ball map:
   `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`.
+- **Stock `GENERAL~` channel map (2026-12-23):** with `GENERAL~`, channels
+  0..23 correspond to pins 1..24 (ascending) and channels 47..24 to pins
+  25..48 (descending). Full channel→pin→ball map:
+  `own_stack/fpga/pinout/stock_general_channel_map.csv`.
