@@ -104,24 +104,25 @@ przełączane przez Rigol DP832 CH2 (12 V / 1 A) skryptem `tools/rigol_cycle.py`
 nigdy nie zmieniać nastaw napięcia/prądu; wyłączyć, odczekać do ~0 A i co
 najmniej 2 s, potem włączyć.
 
-## Aktualny stan sprzętu (ostatni zapis 2026-12-23)
+## Aktualny stan sprzętu (ostatni zapis 2026-12-23, po wyłączeniu zasilania)
 
-- Rigol DP832A: **CH1 ON** 3,300 V / 0,020 A (BIAS podstawki = 3,3 V),
-  **CH2 ON** 12,001 V / 1,000 A (programator, ~0,145 A), **CH3 OFF**
-  (5,250 V / 3,000 A bez zmian). CH1− zwarte z CH2−/masą programatora
-  (wspólna masa; CH1 mierzy ~3,5 mA bez obciążenia, ~7,8 mA przy wszystkich
-  48 liniach wymuszonych na 0).
-- Programator lokalnie na Pi (`usb-gateway`, libusb, USB High-Speed);
-  `usbip-host` odbindowany dla `1-1.3`, a `usbgw-autoatach.timer` na
-  zimaboardzie **zatrzymany** na czas testów. Załadowany firmware `own_stack`;
-  FPGA z `xeltek_test48.BIN`, GEN=1, OE=0 (wszystkie 48 linii Hi-Z),
-  INA/INB/INC = `ffff` przy BIAS=3,3 V.
+- Rigol DP832A: **CH1 OFF, CH2 OFF, CH3 OFF**; nastawy bez zmian (CH1
+  3,300 V / 0,020 A, CH2 12,001 V / 1,000 A, CH3 5,250 V / 3,000 A);
+  po wyłączeniu wszystkie pomiary 0,0000 V / 0,0000 A / 0,000 W. Wspólna
+  masa CH1−/CH2− pozostaje podłączona w podstawce.
+- Programator **bez zasilania** (brak `6022:5000` na USB); ulotny firmware
+  `own_stack` i bitstream FPGA przepadły — następna sesja wymaga ponownego
+  załadowania loadera + `OWN_STACK` + wybranego bitstreamu. `usbip-host` był
+  odbindowany dla `1-1.3`; `usbgw-autoatach.timer` na zimaboardzie został
+  przywrócony i jest aktywny.
 - `rigol-overlay.service` na Pi: active (przywrócony po dostępach SCPI).
 - **O-007 pinout zakończony:** zidentyfikowane 48 balli gniazda, pełna mapa
   DIP 1..48 w `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`,
-  `xeltek_test48` przeszedł 48/48 przy BIAS=3,3 V. Pozostało: powiązać 48
-  balli z kanałami stockowego `GENERAL~`/sygnałami logicznymi i test z
-  prawdziwym układem. Uwaga: zabicie klienta w trakcie komendy może zostawić
+  `xeltek_test48` przeszedł 48/48 przy BIAS=3,3 V oraz zbudowana mapa kanałów
+  stockowego `GENERAL~` (`stock_general_channel_map.csv`: piny 1..24 →
+  CH00..CH23, piny 25..48 → CH47..CH24). Pozostało: zbudować docelowy
+  pin-driver na tych 48 ballach i test z prawdziwym układem (wybór układu +
+  zasilanie VCC/GND). Uwaga: zabicie klienta w trakcie komendy może zostawić
   zaległy pakiet statusu na EP1 IN — przy następnym otwarciu opróżnić/ponowić.
 
 ## Wersje językowe dokumentacji

@@ -104,24 +104,25 @@ Rigol DP832 CH2 (12 V / 1 A) with `tools/rigol_cycle.py` — never change the
 voltage/current setpoints; switch OFF, wait until current is ~0 A and at least
 2 s, then ON.
 
-## Current hardware state (last recorded 2026-12-23)
+## Current hardware state (last recorded 2026-12-23, after power off)
 
-- Rigol DP832A: **CH1 ON** 3.300 V / 0.020 A (fixture BIAS=3.3 V),
-  **CH2 ON** 12.001 V / 1.000 A (programmer, ~0.145 A), **CH3 OFF**
-  (5.250 V / 3.000 A unchanged). CH1− tied to CH2−/programmer GND (common
-  ground; CH1 measured ~3.5 mA idle, ~7.8 mA with all 48 lines driven low).
-- Programmer local on the USB gateway Pi (`usb-gateway`, libusb, USB
-  High-Speed); `usbip-host` unbound for `1-1.3` and `usbgw-autoatach.timer`
-  on zimaboard **stopped** during tests. `own_stack` firmware loaded; FPGA
-  running `xeltek_test48.BIN` with GEN=1, OE=0 (all 48 lines Hi-Z) and
-  INA/INB/INC = `ffff` at BIAS=3.3 V.
+- Rigol DP832A: **CH1 OFF, CH2 OFF, CH3 OFF**; settings unchanged (CH1
+  3.300 V / 0.020 A, CH2 12.001 V / 1.000 A, CH3 5.250 V / 3.000 A);
+  all measured 0.0000 V / 0.0000 A / 0.000 W after OFF. CH1−/CH2− common
+  ground connection remains in the fixture.
+- Programmer **unpowered** (no `6022:5000` on USB); volatile `own_stack`
+  firmware and FPGA bitstream were lost — next session reload loader +
+  `OWN_STACK` + chosen bitstream. `usbip-host` was unbound for `1-1.3`;
+  `usbgw-autoatach.timer` on zimaboard restarted and active.
 - `rigol-overlay.service` on the Pi: active (restarted after SCPI accesses).
 - **O-007 pinout completed:** 48 socket balls identified, full DIP 1..48 map
   in `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`, `xeltek_test48`
-  passed 48/48 at BIAS=3.3 V. Remaining: relate the 48 balls to stock
-  `GENERAL~` channel numbers/logical signals and run a real-device test.
-  Note: killing a host client mid-command can leave a stale status packet on
-  EP1 IN; drain/retry on next open.
+  passed 48/48 at BIAS=3.3 V, and stock `GENERAL~` channel map completed
+  (`stock_general_channel_map.csv`: pins 1..24 → CH00..CH23, pins 25..48 →
+  CH47..CH24). Remaining: build the target pin-driver on these 48 balls and
+  run a real-device test (choose chip + VCC/GND supply). Note: killing a host
+  client mid-command can leave a stale status packet on EP1 IN; drain/retry
+  on next open.
 
 ## Documentation languages
 
