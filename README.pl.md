@@ -27,9 +27,10 @@ Wszystko wyprowadzono ze statycznej analizy oprogramowania producenta, testów n
 | [`docs/ANALIZA.md`](docs/ANALIZA.md) · [EN](docs/en/ANALIZA.md) | Główny raport RE: mapa wydania, warstwa USB, protokół, format `.usb`, baza urządzeń, architektura sprzętowa (AT91SAM9G20, ISP1582, XC2S50E), własny stos i wyniki na żywo |
 | [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) · [EN](docs/en/FIRMWARE_I_USB.md) | Co wysyła `SP6100.EXE` (loader, firmware bazowy, pin-driver, `.usb`), własny obraz `.usb`, wyniki `own_stack` |
 | [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) · [EN](docs/en/BUDOWA_AKTUALIZACJI.md) | Anatomia algorytmu `.usb` i lista elementów kompletnej aktualizacji (baza, algorytm, pin-driver, parametry) |
-| [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | Plan testu pinoutu 48-pin socketu: testowy bitstream `xeltek_test.v`, podstawka pasywna 22 kΩ, strategia dla 8 linii spoza `xeltek.v` |
+| [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | Plan pinoutu 48-pin socketu i wyniki na żywo 2026-12-23 (`xeltek_test48`, probe, alias D14 na EBI, mapa pinów DIP) |
 | [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Własny firmware ARM dla programatora, host Python, pakowanie `.usb` i odbudowany bitstream XC2S50E |
-| [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | Odbudowa bitstreamu XC2S50E z `sded5-fpga` w ISE 6.3i pod Wine (`OWN_FPGA_XC2S50E.BIN`) |
+| [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | Odbudowa bitstreamu XC2S50E z `sded5-fpga` w ISE 6.3i/Wine oraz natywnym ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, oba zweryfikowane na żywo) |
+| [`own_stack/fpga/pinout/`](own_stack/fpga/pinout/README.md) · [EN](own_stack/fpga/pinout/README.en.md) | Bitstreamy test/probe 48 linii gniazda, lista 48 balli SP611S, pełna mapa DIP-48 i opis aliasowania D14/USB na EBI |
 | [`tools/`](tools/) | Narzędzia RE i protokołu: deszyfracja/szyfrowanie `.usb`, parser bazy, rozpakowywacze, sondy na żywo, bezpieczny helper zasilania Rigol DP832 |
 | [`analysis/`](analysis/) | Wyciągi dekompilacji Ghidry i skrypty pomocnicze analizy |
 | [`live/`](live/) | Przechwyty protokołu i logi testów na żywo z sesji SP611S |
@@ -68,15 +69,21 @@ Wszystko wyprowadzono ze statycznej analizy oprogramowania producenta, testów n
 - **Natywny Linux ISE 10.1:** pełne ISE Design Suite 10.1 z `ISE_DS.tar`
   zainstalowano natywnie (`/home/rafal/ise101_inst/ISE`);
   `own_stack/fpga/build_ise101.sh` buduje oryginalne `xeltek.v`/`xeltek.ucf`
-  bez żadnych patchy źródła/UCF i daje kandydata
+  bez żadnych patchy źródła/UCF i daje
   `own_stack/fpga/ise101/OWN_FPGA_XC2S50E_ISE101.BIN` (78 756 B, SHA-256
   `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`),
-  czekającego na test na żywo (inny hash niż zweryfikowany obraz z 6.3i).
-- **Otwarta praca sprzętowa:** pinout 48-pinowego ZIF DIP i 8 linii socketu
-  nieobecnych w `xeltek.v`; następny krok to testowy bitstream + podstawka
-  pasywna z `docs/PLAN_TESTU_PINOUTU.md`. `own_stack` nie steruje jeszcze
-  zasilaniem gniazda ani statycznymi kluczami tranzystorowymi
-  (`cmd 8/18/79/136` to no-opy).
+  **zweryfikowany na żywo 2026-12-23** (`cmd 2` → `INIT=1 DONE=1`, rejestry
+  `0x30000010..16` OK; log `own_stack/live/pinout/ise101_test.log`).
+- **Pinout 48-pinowego ZIF DIP i testy FPGA (na żywo 2026-12-23):**
+  `own_stack/fpga/pinout/` zawiera `xeltek_probe` (152 wolne wejścia FT256;
+  zidentyfikowane właściwe 48 balli gniazda), `xeltek_test48` (test 48 linii
+  IOBUF z OE/OUT/IN; 48/48 linii przeszło przy BIAS=3,3 V), pełną mapę pinów
+  DIP 1..48 → ball (`sp611s_socket_pinmap.csv`) oraz ustalenie o aliasowaniu
+  D14/USB na EBI (rejestry zapisywalne w FPGA muszą omijać `A_i` 12, 13, 14,
+  16, 22). 40-liniowa mapa socketu w `research/sded5-fpga/xeltek.ucf` nie
+  opisuje SP611S (tylko 14/40 balli się zgadza). Szczegóły:
+  `own_stack/fpga/pinout/README.md`. `own_stack` nadal nie steruje zasilaniem
+  gniazda ani statycznymi kluczami (`cmd 8/18/79/136` to no-opy).
 
 ## Własny stos — budowa i test
 
@@ -95,15 +102,25 @@ przełączane przez Rigol DP832 CH2 (12 V / 1 A) skryptem `tools/rigol_cycle.py`
 nigdy nie zmieniać nastaw napięcia/prądu; wyłączyć, odczekać do ~0 A i co
 najmniej 2 s, potem włączyć.
 
-## Aktualny stan sprzętu (ostatni zapis 2026-12-19)
+## Aktualny stan sprzętu (ostatni zapis 2026-12-23)
 
-- Rigol DP832A: **CH1 OFF, CH2 OFF, CH3 OFF**; nastawy CH2 bez zmian
-  (12,001 V / 1,000 A). Programator bez zasilania; ulotna zawartość RAM
-  (`OWN_STACK`, stock `GENERAL~.BIN`) przepadła i trzeba ją ponownie załadować.
-- `rigol-overlay.service` na Pi: active; `usbgw-autoatach.timer` na
-  zimaboardzie: active.
-- Otwarte **O-007**: zaimplementować `xeltek_test.v`, zbudować podstawkę
-  pasywną DIP-48 i zmapować pinout socketu (plan: `docs/PLAN_TESTU_PINOUTU.md`).
+- Rigol DP832A: **CH1 ON** 3,300 V / 0,020 A (BIAS podstawki = 3,3 V),
+  **CH2 ON** 12,001 V / 1,000 A (programator, ~0,145 A), **CH3 OFF**
+  (5,250 V / 3,000 A bez zmian). CH1− zwarte z CH2−/masą programatora
+  (wspólna masa; CH1 mierzy ~3,5 mA bez obciążenia, ~7,8 mA przy wszystkich
+  48 liniach wymuszonych na 0).
+- Programator lokalnie na Pi (`usb-gateway`, libusb, USB High-Speed);
+  `usbip-host` odbindowany dla `1-1.3`, a `usbgw-autoatach.timer` na
+  zimaboardzie **zatrzymany** na czas testów. Załadowany firmware `own_stack`;
+  FPGA z `xeltek_test48.BIN`, GEN=1, OE=0 (wszystkie 48 linii Hi-Z),
+  INA/INB/INC = `ffff` przy BIAS=3,3 V.
+- `rigol-overlay.service` na Pi: active (przywrócony po dostępach SCPI).
+- **O-007 pinout zakończony:** zidentyfikowane 48 balli gniazda, pełna mapa
+  DIP 1..48 w `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`,
+  `xeltek_test48` przeszedł 48/48 przy BIAS=3,3 V. Pozostało: powiązać 48
+  balli z kanałami stockowego `GENERAL~`/sygnałami logicznymi i test z
+  prawdziwym układem. Uwaga: zabicie klienta w trakcie komendy może zostawić
+  zaległy pakiet statusu na EP1 IN — przy następnym otwarciu opróżnić/ponowić.
 
 ## Wersje językowe dokumentacji
 
@@ -115,6 +132,7 @@ Każdy dokument ma wersję polską i angielską:
 - [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PLAN_TESTU_PINOUTU.md`](docs/en/PLAN_TESTU_PINOUTU.md) (EN)
 - [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
 - [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
+- [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL) · [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN)
 
 Dokumenty polskie są oryginalnymi notatkami roboczymi; `docs/en/` zawiera ich
 angielskie tłumaczenia.

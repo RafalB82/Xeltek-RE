@@ -1,0 +1,253 @@
+device: bus=1 addr=10 speed=3
+cmd7: 01000000000000000000000000000000
+bitstream: /tmp/sp611probe/own_stack/fpga/pinout/out/xeltek_test48.BIN (78756 B)
+  cmd2 status=3 info=0x0013 (124.9 ms) INIT=1 DONE=1
+baseline: INA=ffff INB=ffff INC=ffff
+Touch DIP pins 1..48 to GND in order; release between touches.
+Each 1->0 transition prints bank/bit + FT256 ball.
+t= 19.582s A5  ball=B5  1->0
+t= 19.621s A5  ball=B5  0->1
+t= 19.641s A5  ball=B5  1->0
+t= 20.086s A5  ball=B5  0->1
+t= 22.277s A10 ball=C6  1->0
+t= 23.208s A10 ball=C6  0->1
+t= 26.988s A1  ball=A4  1->0
+t= 27.163s A1  ball=A4  0->1
+t= 27.183s B0  ball=D7  1->0
+t= 27.416s A1  ball=A4  1->0
+t= 27.435s B0  ball=D7  0->1
+t= 28.269s A1  ball=A4  0->1
+t= 29.297s B0  ball=D7  1->0
+t= 30.615s B0  ball=D7  0->1
+t= 31.758s A4  ball=B4  1->0
+t= 32.010s A4  ball=B4  0->1
+t= 32.068s A4  ball=B4  1->0
+t= 33.038s A4  ball=B4  0->1
+t= 34.104s B5  ball=E6  1->0
+t= 34.996s B5  ball=E6  0->1
+t= 35.016s B5  ball=E6  1->0
+t= 35.035s B5  ball=E6  0->1
+t= 35.791s A0  ball=A3  1->0
+t= 35.849s A0  ball=A3  0->1
+t= 35.869s A0  ball=A3  1->0
+t= 35.888s A0  ball=A3  0->1
+t= 35.907s A0  ball=A3  1->0
+t= 35.985s A0  ball=A3  0->1
+t= 36.005s A0  ball=A3  1->0
+t= 37.167s A0  ball=A3  0->1
+t= 37.885s B11 ball=F5  1->0
+t= 37.924s B11 ball=F5  0->1
+t= 38.214s B11 ball=F5  1->0
+t= 39.242s B11 ball=F5  0->1
+t= 40.018s A3  ball=B3  1->0
+t= 40.038s A3  ball=B3  0->1
+t= 40.329s A3  ball=B3  1->0
+t= 41.337s A3  ball=B3  0->1
+t= 41.879s C0  ball=G5  1->0
+t= 41.938s C0  ball=G5  0->1
+t= 42.093s C0  ball=G5  1->0
+t= 42.112s C0  ball=G5  0->1
+t= 42.267s C0  ball=G5  1->0
+t= 43.082s C0  ball=G5  0->1
+t= 43.121s C0  ball=G5  1->0
+t= 43.160s C0  ball=G5  0->1
+t= 43.799s B6  ball=E7  1->0
+t= 45.273s B6  ball=E7  0->1
+t= 45.875s B10 ball=F4  1->0
+t= 45.914s B10 ball=F4  0->1
+t= 45.933s B10 ball=F4  1->0
+t= 47.776s B10 ball=F4  0->1
+t= 48.648s A7  ball=C2  1->0
+t= 48.687s A7  ball=C2  0->1
+t= 48.726s A7  ball=C2  1->0
+t= 49.987s A7  ball=C2  0->1
+t= 50.821s B15 ball=G4  1->0
+t= 50.879s B15 ball=G4  0->1
+t= 50.957s B15 ball=G4  1->0
+t= 52.373s B15 ball=G4  0->1
+t= 53.246s A6  ball=C1  1->0
+t= 54.178s A6  ball=C1  0->1
+t= 54.197s A6  ball=C1  1->0
+t= 54.217s A6  ball=C1  0->1
+t= 54.256s A6  ball=C1  1->0
+t= 54.314s A6  ball=C1  0->1
+t= 55.322s A15 ball=D6  1->0
+t= 55.342s A15 ball=D6  0->1
+t= 55.593s A15 ball=D6  1->0
+t= 56.776s A15 ball=D6  0->1
+t= 57.533s A12 ball=D2  1->0
+t= 57.630s A12 ball=D2  0->1
+t= 57.747s A12 ball=D2  1->0
+t= 58.987s A12 ball=D2  0->1
+t= 59.841s A14 ball=D5  1->0
+t= 61.101s A14 ball=D5  0->1
+t= 61.179s A14 ball=D5  1->0
+t= 61.199s A14 ball=D5  0->1
+t= 62.013s A11 ball=D1  1->0
+t= 63.236s A11 ball=D1  0->1
+t= 63.256s A11 ball=D1  1->0
+t= 63.489s A11 ball=D1  0->1
+t= 64.110s A8  ball=C4  1->0
+t= 64.168s A8  ball=C4  0->1
+t= 64.362s A8  ball=C4  1->0
+t= 64.459s A8  ball=C4  0->1
+t= 64.498s A8  ball=C4  1->0
+t= 65.389s A8  ball=C4  0->1
+t= 66.533s B2  ball=E2  1->0
+t= 66.572s B2  ball=E2  0->1
+t= 66.650s B2  ball=E2  1->0
+t= 66.747s B2  ball=E2  0->1
+t= 66.824s B2  ball=E2  1->0
+t= 67.580s B2  ball=E2  0->1
+t= 67.600s B2  ball=E2  1->0
+t= 67.736s B2  ball=E2  0->1
+t= 69.112s A9  ball=C5  1->0
+t= 69.906s A9  ball=C5  0->1
+t= 69.945s A9  ball=C5  1->0
+t= 70.004s A9  ball=C5  0->1
+t= 70.120s A9  ball=C5  1->0
+t= 70.139s A9  ball=C5  0->1
+t= 70.992s B1  ball=E1  1->0
+t= 71.128s B1  ball=E1  0->1
+t= 71.147s B1  ball=E1  1->0
+t= 72.175s B1  ball=E1  0->1
+t= 72.194s B1  ball=E1  1->0
+t= 72.213s B1  ball=E1  0->1
+t= 72.272s B1  ball=E1  1->0
+t= 72.330s B1  ball=E1  0->1
+t= 74.560s C11 ball=L2  1->0
+t= 74.754s C11 ball=L2  0->1
+t= 74.851s C11 ball=L2  1->0
+t= 75.491s C11 ball=L2  0->1
+t= 75.588s C11 ball=L2  1->0
+t= 75.646s C11 ball=L2  0->1
+t= 76.228s C15 ball=N5  1->0
+t= 76.267s C15 ball=N5  0->1
+t= 76.383s C15 ball=N5  1->0
+t= 76.480s C15 ball=N5  0->1
+t= 76.538s C15 ball=N5  1->0
+t= 76.558s C15 ball=N5  0->1
+t= 76.577s C15 ball=N5  1->0
+t= 77.178s C15 ball=N5  0->1
+t= 77.217s C15 ball=N5  1->0
+t= 77.236s C15 ball=N5  0->1
+t= 77.876s C10 ball=L1  1->0
+t= 77.896s C10 ball=L1  0->1
+t= 78.012s C10 ball=L1  1->0
+t= 78.071s C10 ball=L1  0->1
+t= 78.148s C10 ball=L1  1->0
+t= 78.245s C10 ball=L1  0->1
+t= 78.323s C10 ball=L1  1->0
+t= 78.904s C10 ball=L1  0->1
+t= 79.021s C10 ball=L1  1->0
+t= 79.234s C10 ball=L1  0->1
+t= 79.796s C14 ball=N3  1->0
+t= 79.874s C14 ball=N3  0->1
+t= 80.010s C14 ball=N3  1->0
+t= 80.145s C14 ball=N3  0->1
+t= 80.223s C14 ball=N3  1->0
+t= 80.921s C14 ball=N3  0->1
+t= 81.038s C14 ball=N3  1->0
+t= 81.154s C14 ball=N3  0->1
+t= 81.212s C14 ball=N3  1->0
+t= 81.232s C14 ball=N3  0->1
+t= 81.814s C8  ball=K2  1->0
+t= 81.833s C8  ball=K2  0->1
+t= 82.124s C8  ball=K2  1->0
+t= 82.802s C8  ball=K2  0->1
+t= 83.132s C8  ball=K2  1->0
+t= 83.171s C8  ball=K2  0->1
+t= 83.714s C13 ball=M3  1->0
+t= 83.753s C13 ball=M3  0->1
+t= 84.024s C13 ball=M3  1->0
+t= 84.063s C13 ball=M3  0->1
+t= 84.160s C13 ball=M3  1->0
+t= 84.839s C13 ball=M3  0->1
+t= 84.955s C13 ball=M3  1->0
+t= 85.013s C13 ball=M3  0->1
+t= 85.071s C13 ball=M3  1->0
+t= 85.188s C13 ball=M3  0->1
+t= 85.905s C7  ball=K1  1->0
+t= 87.068s C7  ball=K1  0->1
+t= 87.940s C12 ball=L3  1->0
+t= 89.397s C12 ball=L3  0->1
+t= 90.152s C5  ball=J2  1->0
+t= 91.586s C5  ball=J2  0->1
+t= 92.323s C9  ball=K3  1->0
+t= 93.409s C9  ball=K3  0->1
+t= 93.428s C9  ball=K3  1->0
+t= 93.777s C9  ball=K3  0->1
+t= 94.417s C4  ball=J1  1->0
+t= 95.929s C4  ball=J1  0->1
+t= 96.550s C6  ball=J3  1->0
+t= 96.589s C6  ball=J3  0->1
+t= 96.628s C6  ball=J3  1->0
+t= 96.647s C6  ball=J3  0->1
+t= 96.667s C6  ball=J3  1->0
+t= 97.616s C6  ball=J3  0->1
+t= 97.674s C6  ball=J3  1->0
+t= 97.985s C6  ball=J3  0->1
+t= 98.702s C1  ball=H1  1->0
+t= 98.915s C1  ball=H1  0->1
+t= 98.954s C1  ball=H1  1->0
+t= 99.051s C1  ball=H1  0->1
+t= 99.110s C1  ball=H1  1->0
+t= 99.187s C1  ball=H1  0->1
+t= 99.246s C1  ball=H1  1->0
+t=101.184s C1  ball=H1  0->1
+t=101.824s C3  ball=H3  1->0
+t=101.844s C3  ball=H3  0->1
+t=101.863s C3  ball=H3  1->0
+t=101.883s C3  ball=H3  0->1
+t=102.076s C3  ball=H3  1->0
+t=103.259s C3  ball=H3  0->1
+t=103.298s C3  ball=H3  1->0
+t=103.317s C3  ball=H3  0->1
+t=103.918s C2  ball=H2  1->0
+t=103.976s C2  ball=H2  0->1
+t=104.170s C2  ball=H2  1->0
+t=105.431s C2  ball=H2  0->1
+t=106.091s B14 ball=G3  1->0
+t=106.168s B14 ball=G3  0->1
+t=106.363s B14 ball=G3  1->0
+t=107.758s B14 ball=G3  0->1
+t=107.777s B14 ball=G3  1->0
+t=108.107s B14 ball=G3  0->1
+t=108.650s B12 ball=G1  1->0
+t=108.669s B12 ball=G1  0->1
+t=108.766s B12 ball=G1  1->0
+t=109.891s B12 ball=G1  0->1
+t=109.930s B12 ball=G1  1->0
+t=109.949s B12 ball=G1  0->1
+t=109.969s B12 ball=G1  1->0
+t=110.104s B12 ball=G1  0->1
+t=110.744s B9  ball=F3  1->0
+t=110.841s B9  ball=F3  0->1
+t=110.860s B9  ball=F3  1->0
+t=112.043s B9  ball=F3  0->1
+t=112.082s B9  ball=F3  1->0
+t=112.411s B9  ball=F3  0->1
+t=113.652s B13 ball=G2  1->0
+t=114.582s B13 ball=G2  0->1
+t=114.601s B13 ball=G2  1->0
+t=114.756s B3  ball=E3  1->0
+t=115.009s B3  ball=E3  0->1
+t=115.086s B13 ball=G2  0->1
+t=115.765s B3  ball=E3  1->0
+t=116.871s B3  ball=E3  0->1
+t=118.403s B7  ball=F1  1->0
+t=119.120s B7  ball=F1  0->1
+t=119.179s B7  ball=F1  1->0
+t=119.198s B7  ball=F1  0->1
+t=120.438s A13 ball=D3  1->0
+t=121.214s A13 ball=D3  0->1
+t=122.067s B8  ball=F2  1->0
+t=122.105s B8  ball=F2  0->1
+t=122.202s B8  ball=F2  1->0
+t=122.222s B8  ball=F2  0->1
+t=122.571s B8  ball=F2  1->0
+t=123.346s B8  ball=F2  0->1
+t=123.424s B8  ball=F2  1->0
+t=123.463s B8  ball=F2  0->1
+t=124.528s B4  ball=E4  1->0
+t=125.614s B4  ball=E4  0->1

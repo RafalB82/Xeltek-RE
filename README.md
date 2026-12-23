@@ -27,9 +27,10 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 | [`docs/ANALIZA.md`](docs/ANALIZA.md) · [EN](docs/en/ANALIZA.md) | Main RE report: release map, USB layer, protocol, `.usb` format, device database, hardware architecture (AT91SAM9G20, ISP1582, XC2S50E), own stack and live results |
 | [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) · [EN](docs/en/FIRMWARE_I_USB.md) | What `SP6100.EXE` uploads (loader, base firmware, pin-driver, `.usb`), custom `.usb` image, `own_stack` results |
 | [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) · [EN](docs/en/BUDOWA_AKTUALIZACJI.md) | Anatomy of a `.usb` algorithm and a complete update checklist (database, algorithm, pin-driver, parameters) |
-| [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | Plan for the 48-pin socket pinout test: `xeltek_test.v` test bitstream, passive 22 kΩ fixture, strategy for the 8 lines outside `xeltek.v` |
+| [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | 48-pin socket pinout plan and 2026-12-23 live results (`xeltek_test48`, probe, D14 bus aliasing, DIP pin map) |
 | [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Custom ARM firmware for the programmer, Python host tools, `.usb` packaging and the rebuilt XC2S50E bitstream |
-| [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | XC2S50E bitstream rebuild from `sded5-fpga` with ISE 6.3i under Wine (`OWN_FPGA_XC2S50E.BIN`) |
+| [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | XC2S50E bitstream rebuilt from `sded5-fpga` with ISE 6.3i/Wine and native ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, both live-verified) |
+| [`own_stack/fpga/pinout/`](own_stack/fpga/pinout/README.md) · [EN](own_stack/fpga/pinout/README.en.md) | 48-line socket test/probe bitstreams, SP611S 48-ball list, full DIP-48 pin map and D14/USB EBI aliasing notes |
 | [`tools/`](tools/) | RE and protocol tooling: `.usb` decrypt/encrypt, database parser, unpackers, live probes, safe Rigol DP832 power-cycle helper |
 | [`analysis/`](analysis/) | Ghidra decompilation extracts and analysis helper scripts |
 | [`live/`](live/) | Protocol captures and test logs from the live SP611S sessions |
@@ -68,14 +69,21 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 - **Native Linux ISE 10.1:** the full ISE Design Suite 10.1 DVD from
   `ISE_DS.tar` was installed natively (`/home/rafal/ise101_inst/ISE`);
   `own_stack/fpga/build_ise101.sh` builds the original `xeltek.v`/`xeltek.ucf`
-  without any source/UCF patches and produces candidate
+  without any source/UCF patches and produces
   `own_stack/fpga/ise101/OWN_FPGA_XC2S50E_ISE101.BIN` (78 756 B, SHA-256
   `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`),
-  awaiting live verification (different hash from the verified 6.3i image).
-- **Open hardware work:** 48-pin DIP ZIF socket pinout and the 8 socket lines
-  not present in `xeltek.v`; the next step is the test bitstream + passive
-  fixture described in `docs/PLAN_TESTU_PINOUTU.md`. `own_stack` does not yet
-  control socket power or static transistor keys (`cmd 8/18/79/136` are no-ops).
+  **live-verified 2026-12-23** (`cmd 2` → `INIT=1 DONE=1`, registers
+  `0x30000010..16` OK; log `own_stack/live/pinout/ise101_test.log`).
+- **48-pin DIP ZIF socket pinout and FPGA tests (live 2026-12-23):**
+  `own_stack/fpga/pinout/` contains `xeltek_probe` (152 free FT256 inputs;
+  identified the actual 48 socket balls), `xeltek_test48` (48-line IOBUF test
+  with OE/OUT/IN; 48/48 lines passed at 3.3 V bias), the full DIP pin 1..48 →
+  ball map (`sp611s_socket_pinmap.csv`), and the D14/USB EBI aliasing finding
+  (writable FPGA registers must avoid `A_i` 12, 13, 14, 16, 22). The 40-line
+  socket map in `research/sded5-fpga/xeltek.ucf` is not valid for SP611S (only
+  14/40 balls match). Details: `own_stack/fpga/pinout/README.md`.
+  `own_stack` still does not control socket power or static keys
+  (`cmd 8/18/79/136` are no-ops).
 
 ## Custom stack — build and test
 
@@ -94,15 +102,24 @@ Rigol DP832 CH2 (12 V / 1 A) with `tools/rigol_cycle.py` — never change the
 voltage/current setpoints; switch OFF, wait until current is ~0 A and at least
 2 s, then ON.
 
-## Current hardware state (last recorded 2026-12-19)
+## Current hardware state (last recorded 2026-12-23)
 
-- Rigol DP832A: **CH1 OFF, CH2 OFF, CH3 OFF**; CH2 settings unchanged
-  (12.001 V / 1.000 A). Programmer unpowered; volatile RAM contents
-  (`OWN_STACK`, stock `GENERAL~.BIN`) were lost and must be reloaded next time.
-- `rigol-overlay.service` on the Pi: active; `usbgw-autoatach.timer` on
-  zimaboard: active.
-- Open item **O-007**: implement `xeltek_test.v`, build the passive DIP-48
-  fixture and map the socket pinout (plan: `docs/PLAN_TESTU_PINOUTU.md`).
+- Rigol DP832A: **CH1 ON** 3.300 V / 0.020 A (fixture BIAS=3.3 V),
+  **CH2 ON** 12.001 V / 1.000 A (programmer, ~0.145 A), **CH3 OFF**
+  (5.250 V / 3.000 A unchanged). CH1− tied to CH2−/programmer GND (common
+  ground; CH1 measured ~3.5 mA idle, ~7.8 mA with all 48 lines driven low).
+- Programmer local on the USB gateway Pi (`usb-gateway`, libusb, USB
+  High-Speed); `usbip-host` unbound for `1-1.3` and `usbgw-autoatach.timer`
+  on zimaboard **stopped** during tests. `own_stack` firmware loaded; FPGA
+  running `xeltek_test48.BIN` with GEN=1, OE=0 (all 48 lines Hi-Z) and
+  INA/INB/INC = `ffff` at BIAS=3.3 V.
+- `rigol-overlay.service` on the Pi: active (restarted after SCPI accesses).
+- **O-007 pinout completed:** 48 socket balls identified, full DIP 1..48 map
+  in `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`, `xeltek_test48`
+  passed 48/48 at BIAS=3.3 V. Remaining: relate the 48 balls to stock
+  `GENERAL~` channel numbers/logical signals and run a real-device test.
+  Note: killing a host client mid-command can leave a stale status packet on
+  EP1 IN; drain/retry on next open.
 
 ## Documentation languages
 
@@ -114,6 +131,7 @@ Every document has a Polish and English version:
 - [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PLAN_TESTU_PINOUTU.md`](docs/en/PLAN_TESTU_PINOUTU.md) (EN)
 - [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
 - [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
+- [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL) · [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN)
 
 Polish documents are the original working notes; `docs/en/` holds their English
 translations.

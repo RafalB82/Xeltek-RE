@@ -1,0 +1,364 @@
+Release 10.1 - xst K.31 (lin)
+Copyright (c) 1995-2008 Xilinx, Inc.  All rights reserved.
+--> 
+
+TABLE OF CONTENTS
+  1) Synthesis Options Summary
+  2) HDL Compilation
+  3) Design Hierarchy Analysis
+  4) HDL Analysis
+  5) HDL Synthesis
+     5.1) HDL Synthesis Report
+  6) Advanced HDL Synthesis
+     6.1) Advanced HDL Synthesis Report
+  7) Low Level Synthesis
+  8) Partition Report
+  9) Final Report
+     9.1) Device utilization summary
+     9.2) Partition Resource Summary
+     9.3) TIMING REPORT
+
+
+=========================================================================
+*                      Synthesis Options Summary                        *
+=========================================================================
+---- Source Parameters
+Input File Name                    : "xeltek_test48.v"
+Input Format                       : VERILOG
+
+---- Target Parameters
+Output File Name                   : "xeltek_test48"
+Output Format                      : NGC
+Target Device                      : xc2s50e-6ft256
+
+---- Source Options
+Top Module Name                    : xeltek_test48
+
+=========================================================================
+
+WARNING:Xst:29 - Optimization Effort not specified
+The following parameters have been added:
+Optimization Goal                  : SPEED
+Optimization Effort                : 1
+
+=========================================================================
+
+=========================================================================
+*                          HDL Compilation                              *
+=========================================================================
+Compiling verilog file "xeltek_test48.v" in library work
+Module <xeltek_test48> compiled
+No errors in compilation
+Analysis of file <"xeltek_test48.v"> succeeded.
+ 
+
+=========================================================================
+*                     Design Hierarchy Analysis                         *
+=========================================================================
+Analyzing hierarchy for module <xeltek_test48> in library <work>.
+
+
+=========================================================================
+*                            HDL Analysis                               *
+=========================================================================
+Analyzing top module <xeltek_test48>.
+Module <xeltek_test48> is correct for synthesis.
+ 
+
+=========================================================================
+*                           HDL Synthesis                               *
+=========================================================================
+
+Performing bidirectional port resolution...
+
+Synthesizing Unit <xeltek_test48>.
+    Related source file is "xeltek_test48.v".
+    Found 16-bit tristate buffer for signal <D_io>.
+    Found 16-bit tristate buffer for signal <LINE_A>.
+    Found 16-bit tristate buffer for signal <LINE_B>.
+    Found 16-bit tristate buffer for signal <LINE_C>.
+    Found 1-bit register for signal <gen>.
+    Found 16-bit register for signal <oea>.
+    Found 16-bit register for signal <oeb>.
+    Found 16-bit register for signal <oec>.
+    Found 16-bit register for signal <outa>.
+    Found 16-bit register for signal <outb>.
+    Found 16-bit register for signal <outc>.
+    Summary:
+	inferred  97 D-type flip-flop(s).
+	inferred  64 Tristate(s).
+Unit <xeltek_test48> synthesized.
+
+
+=========================================================================
+HDL Synthesis Report
+
+Macro Statistics
+# Registers                                            : 7
+ 1-bit register                                        : 1
+ 16-bit register                                       : 6
+# Tristates                                            : 49
+ 1-bit tristate buffer                                 : 48
+ 16-bit tristate buffer                                : 1
+
+=========================================================================
+
+=========================================================================
+*                       Advanced HDL Synthesis                          *
+=========================================================================
+
+Loading device for application Rf_Device from file '2s50e.nph' in environment /home/rafal/ise101_inst/ISE.
+
+=========================================================================
+Advanced HDL Synthesis Report
+
+Macro Statistics
+# Registers                                            : 97
+ Flip-Flops                                            : 97
+
+=========================================================================
+
+=========================================================================
+*                         Low Level Synthesis                           *
+=========================================================================
+
+Optimizing unit <xeltek_test48> ...
+
+Mapping all equations...
+Building and optimizing final netlist ...
+FlipFlop outa_15 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_14 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_13 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_12 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_11 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_10 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_9 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_8 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_7 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_6 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_5 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_4 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_3 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_2 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_1 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outa_0 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_15 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_14 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_13 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_12 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_11 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_10 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_9 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_8 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_7 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_6 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_5 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_4 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_3 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_2 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_1 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outb_0 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_15 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_14 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_13 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_12 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_11 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_10 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_9 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_8 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_7 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_6 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_5 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_4 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_3 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_2 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_1 has been replicated 1 time(s) to handle iob=true attribute.
+FlipFlop outc_0 has been replicated 1 time(s) to handle iob=true attribute.
+
+Final Macro Processing ...
+
+=========================================================================
+Final Register Report
+
+Macro Statistics
+# Registers                                            : 145
+ Flip-Flops                                            : 145
+
+=========================================================================
+
+=========================================================================
+*                           Partition Report                             *
+=========================================================================
+
+Partition Implementation Status
+-------------------------------
+
+  No Partitions were found in this design.
+
+-------------------------------
+
+=========================================================================
+*                            Final Report                               *
+=========================================================================
+Final Results
+Top Level Output File Name         : xeltek_test48
+Output Format                      : NGC
+Optimization Goal                  : SPEED
+Keep Hierarchy                     : no
+
+Design Statistics
+# IOs                              : 73
+
+Cell Usage :
+# BELS                             : 174
+#      GND                         : 1
+#      LUT2                        : 51
+#      LUT3                        : 6
+#      LUT4                        : 113
+#      MUXF5                       : 3
+# FlipFlops/Latches                : 145
+#      FDE                         : 145
+# Clock Buffers                    : 1
+#      BUFGP                       : 1
+# IO Buffers                       : 72
+#      IBUF                        : 8
+#      IOBUF                       : 64
+=========================================================================
+
+Device utilization summary:
+---------------------------
+
+Selected Device : 2s50eft256-6 
+
+ Number of Slices:                       98  out of    768    12%  
+ Number of Slice Flip Flops:             97  out of   1536     6%  
+ Number of 4 input LUTs:                170  out of   1536    11%  
+ Number of IOs:                          73
+ Number of bonded IOBs:                  73  out of    178    41%  
+    IOB Flip Flops:                      48
+ Number of GCLKs:                         1  out of      4    25%  
+
+---------------------------
+Partition Resource Summary:
+---------------------------
+
+  No Partitions were found in this design.
+
+---------------------------
+
+
+=========================================================================
+TIMING REPORT
+
+NOTE: THESE TIMING NUMBERS ARE ONLY A SYNTHESIS ESTIMATE.
+      FOR ACCURATE TIMING INFORMATION PLEASE REFER TO THE TRACE REPORT
+      GENERATED AFTER PLACE-and-ROUTE.
+
+Clock Information:
+------------------
+-----------------------------------+------------------------+-------+
+Clock Signal                       | Clock buffer(FF name)  | Load  |
+-----------------------------------+------------------------+-------+
+NWE_i_n                            | BUFGP                  | 145   |
+-----------------------------------+------------------------+-------+
+
+Asynchronous Control Signals Information:
+----------------------------------------
+No asynchronous control signals found in this design
+
+Timing Summary:
+---------------
+Speed Grade: -6
+
+   Minimum period: No path found
+   Minimum input arrival time before clock: 13.008ns
+   Maximum output required time after clock: 13.886ns
+   Maximum combinational path delay: 17.819ns
+
+Timing Detail:
+--------------
+All values displayed in nanoseconds (ns)
+
+=========================================================================
+Timing constraint: Default OFFSET IN BEFORE for Clock 'NWE_i_n'
+  Total number of paths / destination ports: 1015 / 290
+-------------------------------------------------------------------------
+Offset:              13.008ns (Levels of Logic = 4)
+  Source:            A_i<2> (PAD)
+  Destination:       oeb_0 (FF)
+  Destination Clock: NWE_i_n rising
+
+  Data Path: A_i<2> to oeb_0
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     IBUF:I->O            16   0.797   2.800  A_i_2_IBUF (A_i_2_IBUF)
+     LUT2:I0->O            5   0.468   1.720  rd_data<0>121 (N18)
+     LUT4:I2->O           16   0.468   2.800  oeb_cmp_eq000011 (rd_data_cmp_eq0003)
+     LUT2:I1->O           16   0.468   2.800  oeb_cmp_eq00002 (oeb_cmp_eq0000)
+     FDE:CE                    0.687          oeb_0
+    ----------------------------------------
+    Total                     13.008ns (2.888ns logic, 10.120ns route)
+                                       (22.2% logic, 77.8% route)
+
+=========================================================================
+Timing constraint: Default OFFSET OUT AFTER for Clock 'NWE_i_n'
+  Total number of paths / destination ports: 241 / 64
+-------------------------------------------------------------------------
+Offset:              13.886ns (Levels of Logic = 5)
+  Source:            gen (FF)
+  Destination:       D_io<0> (PAD)
+  Source Clock:      NWE_i_n rising
+
+  Data Path: gen to D_io<0>
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     FDE:C->Q             49   0.992   3.725  gen (gen)
+     LUT4:I1->O            1   0.468   0.000  rd_data<0>11_G (N196)
+     MUXF5:I1->O           1   0.403   0.920  rd_data<0>11 (rd_data<0>11)
+     LUT4:I1->O            1   0.468   0.920  rd_data<0>34 (rd_data<0>34)
+     LUT4:I3->O            1   0.468   0.920  rd_data<0>75 (rd_data<0>)
+     IOBUF:I->IO               4.602          D_io_0_IOBUF (D_io<0>)
+    ----------------------------------------
+    Total                     13.886ns (7.401ns logic, 6.485ns route)
+                                       (53.3% logic, 46.7% route)
+
+=========================================================================
+Timing constraint: Default path analysis
+  Total number of paths / destination ports: 996 / 16
+-------------------------------------------------------------------------
+Delay:               17.819ns (Levels of Logic = 7)
+  Source:            A_i<2> (PAD)
+  Destination:       D_io<15> (PAD)
+
+  Data Path: A_i<2> to D_io<15>
+                                Gate     Net
+    Cell:in->out      fanout   Delay   Delay  Logical Name (Net Name)
+    ----------------------------------------  ------------
+     IBUF:I->O            16   0.797   2.800  A_i_2_IBUF (A_i_2_IBUF)
+     LUT2:I0->O            5   0.468   1.720  rd_data<0>121 (N18)
+     LUT4:I1->O           16   0.468   2.800  rd_data_cmp_eq00081 (rd_data_cmp_eq0008)
+     LUT4:I1->O            1   0.468   0.920  rd_data<9>49 (rd_data<9>49)
+     LUT4:I1->O            1   0.468   0.920  rd_data<9>65_SW0 (N163)
+     LUT4:I3->O            1   0.468   0.920  rd_data<9>65 (rd_data<9>)
+     IOBUF:I->IO               4.602          D_io_9_IOBUF (D_io<9>)
+    ----------------------------------------
+    Total                     17.819ns (7.739ns logic, 10.080ns route)
+                                       (43.4% logic, 56.6% route)
+
+=========================================================================
+
+
+Total REAL time to Xst completion: 1.00 secs
+Total CPU time to Xst completion: 1.20 secs
+ 
+--> 
+
+
+Total memory usage is 134544 kilobytes
+
+Number of errors   :    0 (   0 filtered)
+Number of warnings :    1 (   0 filtered)
+Number of infos    :    0 (   0 filtered)
+

@@ -44,7 +44,11 @@ loaded through `loader.bin`). Source materials: public project `beketata/sded5-*
   - `build_ise101.sh` + `ise101/` — **unmodified** source build with native
     Linux ISE 10.1 (`OWN_FPGA_XC2S50E_ISE101.BIN`, 78 756 B, SHA-256
     `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`;
-    live-test candidate, different hash from the verified 6.3i image),
+    **verified live 2026-12-23**, different hash from the 6.3i image),
+  - `pinout/` — `xeltek_probe` (152 FT256 inputs), `xeltek_test48` (48 socket
+    lines, 3×16 OE/OUT/IN banks), `sp611s_socket_pinmap.csv` /
+    `sp611s_socket_ball2pin.csv` maps and the D14 aliasing notes;
+    `README.md` / `README.en.md` inside `pinout/`,
   - `README.md` (PL) / `README.en.md` (EN) — ISE 6.3i/Wine, ISE 10.1 Linux
     setup and build pipeline.
 

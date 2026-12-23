@@ -1,0 +1,143 @@
+device: bus=1 addr=10 speed=3
+cmd7: 01000000000000000000000000000000
+bitstream: /tmp/sp611probe/own_stack/fpga/pinout/out/xeltek_test48.BIN (78756 B)
+  cmd2 status=3 info=0x0013 (124.8 ms) INIT=1 DONE=1
+== xeltek_test48, BIAS=3v3 (Hi-Z external level=0xffff) ==
+  OK  initial INA (gen=0,OE=0): got=0xffff want=0xffff
+  OK  initial INB (gen=0,OE=0): got=0xffff want=0xffff
+  OK  initial INC (gen=0,OE=0): got=0xffff want=0xffff
+  OK  GEN readback: got=0x0001 want=0x0001
+  OK  GEN=1 OE=0 INA: got=0xffff want=0xffff
+  OK  GEN=1 OE=0 INB: got=0xffff want=0xffff
+  OK  GEN=1 OE=0 INC: got=0xffff want=0xffff
+== bank A: A[15:0] ==
+  OK  A OUT=aaaa OE=ffff: got=0xaaaa want=0xaaaa
+  OK  A OUT reg readback=aaaa: got=0xaaaa want=0xaaaa
+  OK  A OUT=5555 OE=ffff: got=0x5555 want=0x5555
+  OK  A OUT reg readback=5555: got=0x5555 want=0x5555
+  OK  A OUT=ffff OE=ffff: got=0xffff want=0xffff
+  OK  A OUT reg readback=ffff: got=0xffff want=0xffff
+  OK  A OUT=0000 OE=ffff: got=0x0000 want=0x0000
+  OK  A OUT reg readback=0000: got=0x0000 want=0x0000
+  OK  A walking1 bit0: got=0x0001 want=0x0001
+  OK  A walking1 bit1: got=0x0002 want=0x0002
+  OK  A walking1 bit2: got=0x0004 want=0x0004
+  OK  A walking1 bit3: got=0x0008 want=0x0008
+  OK  A walking1 bit4: got=0x0010 want=0x0010
+  OK  A walking1 bit5: got=0x0020 want=0x0020
+  OK  A walking1 bit6: got=0x0040 want=0x0040
+  OK  A walking1 bit7: got=0x0080 want=0x0080
+  OK  A walking1 bit8: got=0x0100 want=0x0100
+  OK  A walking1 bit9: got=0x0200 want=0x0200
+  OK  A walking1 bit10: got=0x0400 want=0x0400
+  OK  A walking1 bit11: got=0x0800 want=0x0800
+  OK  A walking1 bit12: got=0x1000 want=0x1000
+  OK  A walking1 bit13: got=0x2000 want=0x2000
+  OK  A walking1 bit14: got=0x4000 want=0x4000
+  OK  A walking1 bit15: got=0x8000 want=0x8000
+  OK  A drive before Hi-Z: got=0x0000 want=0x0000
+  OK  A Hi-Z release (external wins): got=0xffff want=0xffff
+  OK  A walking OE bit0: got=0xfffe want=0xfffe
+  OK  A walking OE bit1: got=0xfffd want=0xfffd
+  OK  A walking OE bit2: got=0xfffb want=0xfffb
+  OK  A walking OE bit3: got=0xfff7 want=0xfff7
+  OK  A walking OE bit4: got=0xffef want=0xffef
+  OK  A walking OE bit5: got=0xffdf want=0xffdf
+  OK  A walking OE bit6: got=0xffbf want=0xffbf
+  OK  A walking OE bit7: got=0xff7f want=0xff7f
+  OK  A walking OE bit8: got=0xfeff want=0xfeff
+  OK  A walking OE bit9: got=0xfdff want=0xfdff
+  OK  A walking OE bit10: got=0xfbff want=0xfbff
+  OK  A walking OE bit11: got=0xf7ff want=0xf7ff
+  OK  A walking OE bit12: got=0xefff want=0xefff
+  OK  A walking OE bit13: got=0xdfff want=0xdfff
+  OK  A walking OE bit14: got=0xbfff want=0xbfff
+  OK  A walking OE bit15: got=0x7fff want=0x7fff
+== bank B: B[15:0] ==
+  OK  B OUT=aaaa OE=ffff: got=0xaaaa want=0xaaaa
+  OK  B OUT reg readback=aaaa: got=0xaaaa want=0xaaaa
+  OK  B OUT=5555 OE=ffff: got=0x5555 want=0x5555
+  OK  B OUT reg readback=5555: got=0x5555 want=0x5555
+  OK  B OUT=ffff OE=ffff: got=0xffff want=0xffff
+  OK  B OUT reg readback=ffff: got=0xffff want=0xffff
+  OK  B OUT=0000 OE=ffff: got=0x0000 want=0x0000
+  OK  B OUT reg readback=0000: got=0x0000 want=0x0000
+  OK  B walking1 bit0: got=0x0001 want=0x0001
+  OK  B walking1 bit1: got=0x0002 want=0x0002
+  OK  B walking1 bit2: got=0x0004 want=0x0004
+  OK  B walking1 bit3: got=0x0008 want=0x0008
+  OK  B walking1 bit4: got=0x0010 want=0x0010
+  OK  B walking1 bit5: got=0x0020 want=0x0020
+  OK  B walking1 bit6: got=0x0040 want=0x0040
+  OK  B walking1 bit7: got=0x0080 want=0x0080
+  OK  B walking1 bit8: got=0x0100 want=0x0100
+  OK  B walking1 bit9: got=0x0200 want=0x0200
+  OK  B walking1 bit10: got=0x0400 want=0x0400
+  OK  B walking1 bit11: got=0x0800 want=0x0800
+  OK  B walking1 bit12: got=0x1000 want=0x1000
+  OK  B walking1 bit13: got=0x2000 want=0x2000
+  OK  B walking1 bit14: got=0x4000 want=0x4000
+  OK  B walking1 bit15: got=0x8000 want=0x8000
+  OK  B drive before Hi-Z: got=0x0000 want=0x0000
+  OK  B Hi-Z release (external wins): got=0xffff want=0xffff
+  OK  B walking OE bit0: got=0xfffe want=0xfffe
+  OK  B walking OE bit1: got=0xfffd want=0xfffd
+  OK  B walking OE bit2: got=0xfffb want=0xfffb
+  OK  B walking OE bit3: got=0xfff7 want=0xfff7
+  OK  B walking OE bit4: got=0xffef want=0xffef
+  OK  B walking OE bit5: got=0xffdf want=0xffdf
+  OK  B walking OE bit6: got=0xffbf want=0xffbf
+  OK  B walking OE bit7: got=0xff7f want=0xff7f
+  OK  B walking OE bit8: got=0xfeff want=0xfeff
+  OK  B walking OE bit9: got=0xfdff want=0xfdff
+  OK  B walking OE bit10: got=0xfbff want=0xfbff
+  OK  B walking OE bit11: got=0xf7ff want=0xf7ff
+  OK  B walking OE bit12: got=0xefff want=0xefff
+  OK  B walking OE bit13: got=0xdfff want=0xdfff
+  OK  B walking OE bit14: got=0xbfff want=0xbfff
+  OK  B walking OE bit15: got=0x7fff want=0x7fff
+== bank C: C[15:0] ==
+  OK  C OUT=aaaa OE=ffff: got=0xaaaa want=0xaaaa
+  OK  C OUT reg readback=aaaa: got=0xaaaa want=0xaaaa
+  OK  C OUT=5555 OE=ffff: got=0x5555 want=0x5555
+  OK  C OUT reg readback=5555: got=0x5555 want=0x5555
+  OK  C OUT=ffff OE=ffff: got=0xffff want=0xffff
+  OK  C OUT reg readback=ffff: got=0xffff want=0xffff
+  OK  C OUT=0000 OE=ffff: got=0x0000 want=0x0000
+  OK  C OUT reg readback=0000: got=0x0000 want=0x0000
+  OK  C walking1 bit0: got=0x0001 want=0x0001
+  OK  C walking1 bit1: got=0x0002 want=0x0002
+  OK  C walking1 bit2: got=0x0004 want=0x0004
+  OK  C walking1 bit3: got=0x0008 want=0x0008
+  OK  C walking1 bit4: got=0x0010 want=0x0010
+  OK  C walking1 bit5: got=0x0020 want=0x0020
+  OK  C walking1 bit6: got=0x0040 want=0x0040
+  OK  C walking1 bit7: got=0x0080 want=0x0080
+  OK  C walking1 bit8: got=0x0100 want=0x0100
+  OK  C walking1 bit9: got=0x0200 want=0x0200
+  OK  C walking1 bit10: got=0x0400 want=0x0400
+  OK  C walking1 bit11: got=0x0800 want=0x0800
+  OK  C walking1 bit12: got=0x1000 want=0x1000
+  OK  C walking1 bit13: got=0x2000 want=0x2000
+  OK  C walking1 bit14: got=0x4000 want=0x4000
+  OK  C walking1 bit15: got=0x8000 want=0x8000
+  OK  C drive before Hi-Z: got=0x0000 want=0x0000
+  OK  C Hi-Z release (external wins): got=0xffff want=0xffff
+  OK  C walking OE bit0: got=0xfffe want=0xfffe
+  OK  C walking OE bit1: got=0xfffd want=0xfffd
+  OK  C walking OE bit2: got=0xfffb want=0xfffb
+  OK  C walking OE bit3: got=0xfff7 want=0xfff7
+  OK  C walking OE bit4: got=0xffef want=0xffef
+  OK  C walking OE bit5: got=0xffdf want=0xffdf
+  OK  C walking OE bit6: got=0xffbf want=0xffbf
+  OK  C walking OE bit7: got=0xff7f want=0xff7f
+  OK  C walking OE bit8: got=0xfeff want=0xfeff
+  OK  C walking OE bit9: got=0xfdff want=0xfdff
+  OK  C walking OE bit10: got=0xfbff want=0xfbff
+  OK  C walking OE bit11: got=0xf7ff want=0xf7ff
+  OK  C walking OE bit12: got=0xefff want=0xefff
+  OK  C walking OE bit13: got=0xdfff want=0xdfff
+  OK  C walking OE bit14: got=0xbfff want=0xbfff
+  OK  C walking OE bit15: got=0x7fff want=0x7fff
+  GEN readback=0x0000
+ALL XELTEK_TEST48 CHECKS PASSED

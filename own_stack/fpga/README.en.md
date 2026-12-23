@@ -96,10 +96,17 @@ ports and UCF `[n]` indices without workarounds. Outputs in `ise101/`:
 
 Result: 0 errors, routing complete, bitgen DRC 0 errors/warnings,
 39 slice FFs + 23 IOB FFs, 64 IOBs, 1 GCLK; 27 LUTs (Linux Map K.31) and only
-the known `Xst:29` warning (no optimization effort). The bitstream has the
-correct header and size but **differs from the live-verified 6.3i bitstream**
-(`c87e52cc…`), so it remains a candidate for a live test; it must not replace
-`OWN_FPGA_XC2S50E.BIN` without testing `cmd 2` (`INIT=1 DONE=1`) + registers
-`0x30000010..16`. NOTE: Linux Map K.31 is a different build from the original
+the known `Xst:29` warning (no optimization effort). **Bitstream verified live
+2026-12-23:** `cmd 2` → status 3, `INIT=1 DONE=1` (124.8 ms), registers
+`0x30000010..16` work (log `../live/pinout/ise101_test.log`). It differs in
+hash from the verified 6.3i `OWN_FPGA_XC2S50E.BIN` (`c87e52cc…`); both are
+valid for XC2S50E. NOTE: Linux Map K.31 is a different build from the original
 Windows Map K.39 in `research/sded5-fpga`, so the bitstream need not be
 identical to the original Windows 10.1 build.
+
+## 48-line socket pinout test (2026-12-23)
+
+The `pinout/` subdirectory contains `xeltek_probe` (152 FT256 input scan),
+`xeltek_test48` (48 SP611S socket lines, 3×16 banks with OE/OUT/IN), the DIP-48
+physical pin map and the D14/EBI aliasing notes. Details:
+[`pinout/README.en.md`](pinout/README.en.md).

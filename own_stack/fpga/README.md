@@ -95,10 +95,17 @@ wyjściowych i indeksy UCF `[n]` bez żadnych obejść. Wyniki w `ise101/`:
 
 Wynik: 0 błędów, routing kompletny, DRC bitgen 0 błędów/ostrzeżeń,
 39 slice FF + 23 IOB FF, 64 IOB, 1 GCLK; 27 LUT (Linux Map K.31) oraz tylko
-znane ostrzeżenie `Xst:29` (brak optimization effort). Bitstream ma poprawny
-nagłówek i rozmiar, ale **różni się od zweryfikowanego na żywo bitstreamu z
-6.3i** (`c87e52cc…`), więc nadal jest kandydatem do testu na żywo; nie
-zastępuje `OWN_FPGA_XC2S50E.BIN` bez testu `cmd 2` (`INIT=1 DONE=1`) +
-rejestry `0x30000010..16`. UWAGA: Linux Map K.31 to inny build niż oryginalny
-Windows Map K.39 z `research/sded5-fpga`, więc bitstream nie musi być
-identyczny z oryginalnym buildem Windows 10.1.
+znane ostrzeżenie `Xst:29` (brak optimization effort). **Bitstream
+zweryfikowany na żywo 2026-12-23:** `cmd 2` → status 3, `INIT=1 DONE=1`
+(124,8 ms), rejestry `0x30000010..16` działają (log
+`../live/pinout/ise101_test.log`). Różni się hashem od zweryfikowanego
+`OWN_FPGA_XC2S50E.BIN` z 6.3i (`c87e52cc…`); oba są poprawne dla XC2S50E.
+UWAGA: Linux Map K.31 to inny build niż oryginalny Windows Map K.39 z
+`research/sded5-fpga`, więc bitstream nie musi być identyczny z oryginalnym
+buildem Windows 10.1.
+
+## Test pinoutu 48 linii (2026-12-23)
+
+Podkatalog `pinout/` zawiera `xeltek_probe` (skan 152 wejść FT256), `xeltek_test48`
+(48 linii gniazda SP611S, banki 3×16 z OE/OUT/IN), mapę fizycznych pinów DIP-48
+oraz opis aliasowania D14 na EBI. Szczegóły: [`pinout/README.md`](pinout/README.md).

@@ -602,5 +602,20 @@ Szczegóły: `own_stack/README.md`, log: `own_stack/live/own_stack_test.log`.
   wyjściowe i UCF `[n]` akceptowane); wynik `own_stack/fpga/ise101/`:
   `OWN_FPGA_XC2S50E_ISE101.BIN` (78 756 B, SHA-256
   `9cc4f10aff05d129f8772de28fb64a14534b7170522704e12cd535cdb170b7be`),
-  0 błędów, DRC 0, routing kompletny. Bitstream różni się od działającego
-  `OWN_FPGA_XC2S50E.BIN` z 6.3i — czeka na test na żywo (sprzęt wyłączony).
+  0 błędów, DRC 0, routing kompletny. **Zweryfikowany na żywo 2026-12-23**
+  (`cmd 2` → status 3, `INIT=1 DONE=1`, rejestry `0x30000010..16` OK; log
+  `own_stack/live/pinout/ise101_test.log`); różni się hashem od
+  zweryfikowanego `OWN_FPGA_XC2S50E.BIN` z 6.3i.
+- **Aliasowanie D14 na EBI (2026-12-23):** FPGA widzi `NWE` także dla zapisów
+  do kontrolera USB D14 (`0x10000000`), które `own_stack` wykonuje w każdej
+  komendzie (`INT` 0x18→A=12/13, `BUFLEN` 0x1C→A=14, `DATA` 0x20→A=16,
+  `EPINDEX` 0x2C→A=22). Rejestry zapisywalne w FPGA nie mogą mieć
+  `A_i ∈ {12,13,14,16,22}`; opis w `own_stack/fpga/pinout/README.md`.
+- **Pinout 48-pin gniazda SP611S (2026-12-23):** `own_stack/fpga/pinout/` —
+  `xeltek_probe` (152 wejścia FT256) wskazał **właściwe 48 balli gniazda**:
+  `A3 A4 A5 B3 B4 B5 C1 C2 C4 C5 C6 D1 D2 D3 D5 D6 D7 E1 E2 E3 E4 E6 E7
+  F1 F2 F3 F4 F5 G1 G2 G3 G4 G5 H1 H2 H3 J1 J2 J3 K1 K2 K3 L1 L2 L3 M3 N3 N5`
+  (z 40 balli w `research/sded5-fpga/xeltek.ucf` tylko 14 pokrywa się z
+  gniazdem SP611S); `xeltek_test48` przeszedł 48/48 linii (wzorce, walking-1,
+  walking OE, Hi-Z przy BIAS=3,3 V); pełna mapa DIP 1..48→ball:
+  `own_stack/fpga/pinout/sp611s_socket_pinmap.csv`.

@@ -22,7 +22,7 @@ OWN_ROOT = os.environ.get("OWN_ROOT") or os.path.dirname(HERE)
 SP_ROOT = os.environ.get("SP611_ROOT") or "/tmp/sp611probe"
 REL = os.path.join(SP_ROOT, "nsp61x_2026-01-29", "unpacked")
 STOCK_PIN = os.path.join(REL, "USBLIB", "GENERAL~.BIN")
-OWN_XC2S50E = os.path.join(OWN_ROOT, "fpga", "OWN_FPGA_XC2S50E.BIN")
+OWN_XC2S50E = sys.argv[1] if len(sys.argv) > 1 else os.path.join(OWN_ROOT, "fpga", "OWN_FPGA_XC2S50E.BIN")
 
 EP1O, EP1I, EP2O, EP2I = 0x01, 0x81, 0x02, 0x82
 

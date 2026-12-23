@@ -1,0 +1,64 @@
+Release 10.1 Map K.31 (lin)
+Xilinx Map Application Log File for Design 'xeltek_test48'
+
+Design Information
+------------------
+Command Line   : map -p xc2s50e-6ft256 -cm area -pr off -k 4 -c 100 -tx off -o
+xeltek_test48_map.ncd xeltek_test48.ngd xeltek_test48.pcf 
+Target Device  : xc2s50e
+Target Package : ft256
+Target Speed   : -6
+Mapper Version : spartan2e -- $Revision: 1.46 $
+Mapped Date    : Wed Dec 23 22:07:37 2026
+
+Mapping design into LUTs...
+Writing file xeltek_test48_map.ngm...
+Running directed packing...
+Running delay-based LUT packing...
+Running related packing...
+Writing design file "xeltek_test48_map.ncd"...
+
+Design Summary
+--------------
+
+Design Summary:
+Number of errors:      0
+Number of warnings:    0
+Logic Utilization:
+  Number of Slice Flip Flops:        97 out of  1,536    6%
+  Number of 4 input LUTs:           170 out of  1,536   11%
+Logic Distribution:
+    Number of occupied Slices:                         137 out of    768   17%
+    Number of Slices containing only related logic:    137 out of    137  100%
+    Number of Slices containing unrelated logic:         0 out of    137    0%
+        *See NOTES below for an explanation of the effects of unrelated logic
+Total Number of 4 input LUTs:       170 out of  1,536   11%
+   Number of bonded IOBs:            72 out of    178   40%
+      IOB Flip Flops:                              48
+   Number of GCLKs:                   1 out of      4   25%
+   Number of GCLKIOBs:                1 out of      4   25%
+
+Peak Memory Usage:  140 MB
+Total REAL time to MAP completion:  0 secs 
+Total CPU time to MAP completion:   0 secs 
+
+NOTES:
+
+   Related logic is defined as being logic that shares connectivity - e.g. two
+   LUTs are "related" if they share common inputs.  When assembling slices,
+   Map gives priority to combine logic that is related.  Doing so results in
+   the best timing performance.
+
+   Unrelated logic shares no connectivity.  Map will only begin packing
+   unrelated logic into a slice once 99% of the slices are occupied through
+   related logic packing.
+
+   Note that once logic distribution reaches the 99% level through related
+   logic packing, this does not mean the device is completely utilized.
+   Unrelated logic packing will then begin, continuing until all usable LUTs
+   and FFs are occupied.  Depending on your timing budget, increased levels of
+   unrelated logic packing may adversely affect the overall timing performance
+   of your design.
+
+Mapping completed.
+See MAP report file "xeltek_test48_map.mrp" for details.

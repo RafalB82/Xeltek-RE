@@ -2,7 +2,8 @@
 
 **Bilingual document: [English](PLAN_TESTU_PINOUTU.md) · [Polski](../PLAN_TESTU_PINOUTU.md)**
 
-Status: **PLAN (not implemented)**, saved 2026-12-19. To be continued later.
+Status: **COMPLETED (2026-12-23)** — plan saved 2026-12-19; results at the end
+and in `../../own_stack/fpga/pinout/README.en.md`.
 
 ## Starting point / findings
 
@@ -109,3 +110,22 @@ and check continuity/with a multimeter or through the `SOCKET_Keys` path.
   CH2 power off).
 - `rigol-overlay.service` on the Pi: active (restored after SCPI);
   `usbgw-autoatach.timer` on zimaboard: active.
+
+
+## Implementation result (2026-12-23)
+
+- Built and live-verified `own_stack/fpga/pinout/xeltek_probe.BIN` (152 FT256
+  inputs): at BIAS=3.3 V (Rigol CH1 3.3 V/20 mA, common ground CH1−/CH2−)
+  54 balls read 1 = 6 constant ones (B6,B7,C7,C15,D8,D14) + **48 socket
+  balls**: `A3 A4 A5 B3 B4 B5 C1 C2 C4 C5 C6 D1 D2 D3 D5 D6 D7 E1 E2 E3 E4 E6
+  E7 F1 F2 F3 F4 F5 G1 G2 G3 G4 G5 H1 H2 H3 J1 J2 J3 K1 K2 K3 L1 L2 L3 M3 N3
+  N5`. This is **not** the 40-line map from `research/sded5-fpga/xeltek.ucf`
+  (only 14/40 balls match).
+- Built `own_stack/fpga/pinout/xeltek_test48.BIN` (48 lines in 3×16 banks,
+  per-line OE/OUT/IN, addresses safe from D14 aliasing). All 48 lines passed
+  patterns, walking-1, walking OE and Hi-Z tests.
+- Full physical DIP pin 1..48 → bank/bit → ball map:
+  `own_stack/fpga/pinout/sp611s_socket_pinmap.csv` (logs
+  `own_stack/live/pinout/pinmap_*.log`).
+- **D14 aliasing:** the FPGA sees `NWE` also for D14 writes at `0x10000000`
+  (A_i=12/13,14,16,22), so writable FPGA registers must avoid those addresses.

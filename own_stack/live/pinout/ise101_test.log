@@ -1,0 +1,13 @@
+device: bus=1 addr=10 speed=3 bcdUSB=0x200
+ endpoints: ['0x02/512', '0x82/512', '0x01/64', '0x81/64', '0x03/64', '0x83/64']
+cmd7: 01000000000000000000000000000000
+== cmd 2 + OWN_FPGA_XC2S50E.BIN ==
+  cmd2 status=3 info=0x0013 (124.8 ms) INIT=1 DONE=1
+== cmd 1 register tests (xeltek.v: 0x30000010..0x30000016) ==
+  addr_reg write/read 0xA55A -> 0xa55a
+  addr_reg write/read 0x1234 -> 0x1234
+  disabled write ignored: readback=0x1234 (expected 0x1234)
+  0x30000014 readback=0x0000 (busy bit0=0)
+== restore stock GENERAL~.BIN ==
+  cmd2 status=3 info=0x0013 (124.4 ms) INIT=1 DONE=1
+ALL OWN_FPGA_XC2S50E TESTS PASSED
