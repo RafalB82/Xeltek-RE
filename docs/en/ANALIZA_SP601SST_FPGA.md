@@ -226,7 +226,12 @@ Halfwords `w0` (byte 0), `w1` (byte 2), `w2` (byte 4):
 | `4` — `TEST PinDrv2` | `3` (OK), ~1.6 s, 48 heartbeats | **0** | **PASS** |
 | `5` — `TEST PinDrv3` | `3` (OK), ~1.6 s, 48 heartbeats | **0** | **PASS** |
 
-### 6.3. Voltage calibration measured by multimeter (DIP-48 socket, relative to Pin 24 GND)
+### 6.3. Voltage calibration measured by Sanwa PC7000 multimeter (DIP-48 socket, relative to Pin 24 GND)
+
+**Instrument:** **Sanwa PC7000** digital multimeter (True RMS, basic DCV accuracy **±(0.03% + 2 digits)**, input
+impedance **10 MΩ**, high-resolution DCV ranges down to 0.01 mV). At 1.8–12 V the meter's own error is only a few to
+a dozen millivolts, and the 10 MΩ input impedance imposes negligible loading on the regulators — so the observed
+~0.5 V shifts in `Calibrate2` are real circuit output offsets, not measurement uncertainty.
 
 - **`Calibrate` (`idx=6`, stock image):** voltage window lasts **30.4 s** (500 steps `0..499` every ~60 ms), followed by
   firmware automatically switching V1–V3 off (`DAC=0`), restoring V4=70, and returning status `3`. Run 8× in a loop.

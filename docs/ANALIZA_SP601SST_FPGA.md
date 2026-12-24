@@ -284,7 +284,12 @@ nagłówka `cmd 2`). Pakiety `w0 = 9` dzielą się wg `w1`:
 | `4` — `TEST PinDrv2` (j.w.) | `3` (`OK`), ~1,6 s, 48 heartbeatów | **0** | **PASS** |
 | `5` — `TEST PinDrv3` (j.w.) | `3` (`OK`), ~1,6 s, 48 heartbeatów | **0** | **PASS** |
 
-### Pomiary napięć multimetrem (z podstawki DIP-48 względem Pin 24 GND)
+### Pomiary napięć multimetrem Sanwa PC7000 (z podstawki DIP-48 względem Pin 24 GND)
+
+**Przyrząd pomiarowy:** multimetr cyfrowy **Sanwa PC7000** (True RMS, dokładność podstawowa DCV **±(0,03% + 2 d)**,
+impedancja wejściowa **10 MΩ**, rozdzielczość do 0,01 mV w zakresach wysokiej rozdzielczości). Przy napięciach 1,8–12 V
+błąd przyrządu wynosi zaledwie kilkanaście mV, a obciążenie wejściowe 10 MΩ jest niemal pomijalne dla regulatorów —
+stąd obserwowane różnice ~0,5 V w `Calibrate2` są realnym offsetem wyjścia układu, a nie niepewnością pomiaru.
 
 - **`Calibrate` (`idx=6`, oryginalny obraz):** okno napięciowe trwa dokładnie **30,4 s** (500 kroków licznika `0..499`
   co ~60 ms), po czym firmware sam wyłącza V1–V3 (`DAC=0`) i przywraca V4=70, a status końcowy to `3`.
