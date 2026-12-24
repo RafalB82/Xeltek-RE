@@ -53,29 +53,86 @@ void DBGU_Init(int mr, int baud, unsigned int mck)
     AT91C_BASE_DBGU->DBGU_CR = 80;
 }
 
-static inline void delay_loop(unsigned int n)
-{
-    volatile unsigned int i;
-    for (i = 0; i < n; i++) {
-        __asm__ __volatile__("nop");
-    }
-}
-
+/* Hardware microsecond delay on Timer Counter 0 (TC0, 0xFFFA0000), ported
+ * 1:1 from SP611S resident firmware 0x20001bc0 (TC_CMR=0x4002, RC=(31*us)/20). */
 extern "C" void WaitByTimerMks(int us)
 {
-    if (us > 0)
-        delay_loop((unsigned int)us * 24u);
+    if (us <= 0) return;
+    AT91C_BASE_PMC->PMC_PCER = (1u << AT91C_ID_TC0);
+    AT91PS_TC tc = AT91C_BASE_TC0;
+    tc->TC_CCR = AT91C_TC_CLKDIS;       /* 2 */
+    tc->TC_IDR = 0xFFFFFFFFu;           /* disable TC interrupts */
+    (void)tc->TC_SR;                    /* read status (stock sequence) */
+    tc->TC_CMR = 0x4002u;               /* stock timer mode value */
+    tc->TC_RC = (unsigned int)us * 31u / 20u;
+    tc->TC_CCR = AT91C_TC_SWTRG | AT91C_TC_CLKEN; /* 5 */
+    while (!(tc->TC_SR & AT91C_TC_CPCS)) { }      /* CPCS bit (0x10) */
 }
 
 extern "C" void WaitByTimerMs(int ms)
 {
-    if (ms > 0)
-        delay_loop((unsigned int)ms * 24000u);
+    for (int i = 0; i < ms; i++)
+        WaitByTimerMks(1000);
+}
+
+/* Buzzer / LEDs latch on CS2 bus at 0x30040000 (16-bit strh).
+ * Verified from SP611S resident firmware: Beep @ 0x20001c98, BeepCtrl @ 0x20001c58.
+ * Bit 0x08 (bit 3) drives the piezo/buzzer; other bits control front LEDs. */
+#define BUZZER_LEDS_PORT (*(volatile WORD *)0x30040000u)
+#define BUZZER_BIT       0x08u
+
+static BYTE _leds_beep_state = 1;  /* stock default byte after init */
+
+extern "C" void Buzzer_Off(void)
+{
+    BUZZER_LEDS_PORT = (WORD)(_leds_beep_state & ~BUZZER_BIT);
+}
+
+/* Square-wave tone with 50% duty cycle on bit 0x08 of 0x30040000.
+ * freq_hz == 0 produces a silence (rest) of duration_ms (useful for melodies). */
+extern "C" void Buzzer_Tone(DWORD freq_hz, DWORD duration_ms)
+{
+    if (duration_ms == 0) return;
+    if (duration_ms > 10000u) duration_ms = 10000u;
+    if (freq_hz == 0) {
+        Buzzer_Off();
+        WaitByTimerMs((int)duration_ms);
+        return;
+    }
+    if (freq_hz < 50u) freq_hz = 50u;
+    if (freq_hz > 20000u) freq_hz = 20000u;
+
+    DWORD half_us = 500000u / freq_hz;
+    if (half_us < 10u) half_us = 10u;
+    DWORD period_us = 2u * half_us;
+    DWORD cycles = (duration_ms * 1000u) / period_us;
+    if (cycles == 0) cycles = 1;
+
+    WORD base_val = (WORD)(_leds_beep_state & ~BUZZER_BIT);
+    WORD beep_val = (WORD)(_leds_beep_state | BUZZER_BIT);
+    for (DWORD i = 0; i < cycles; i++) {
+        BUZZER_LEDS_PORT = beep_val;
+        WaitByTimerMks((int)half_us);
+        BUZZER_LEDS_PORT = base_val;
+        WaitByTimerMks((int)half_us);
+    }
+    Buzzer_Off();
 }
 
 extern "C" void Beep(int ms)
 {
-    (void)ms;
+    if (ms <= 0) ms = 60;
+    Buzzer_Tone(3000, (DWORD)ms);
+}
+
+/* Distinct 3-note ascending chime so custom firmware is clearly audible. */
+extern "C" void Buzzer_PlayBootChime(void)
+{
+    Buzzer_Tone(2093, 70);
+    WaitByTimerMs(25);
+    Buzzer_Tone(2637, 70);
+    WaitByTimerMs(25);
+    Buzzer_Tone(3136, 140);
 }
 
 /* 20x4 HD44780-compatible LCD on the CS2 parallel LCD/DAC bus.
@@ -175,7 +232,11 @@ extern "C" void LCD_Status(const char *str)
     LCD_Print(eLCD_LINE3, str);
 }
 
-extern "C" void LEDS_BEEP_OnOff(BYTE led) { (void)led; }
+extern "C" void LEDS_BEEP_OnOff(BYTE led)
+{
+    _leds_beep_state = (BYTE)(led & ~BUZZER_BIT);
+    BUZZER_LEDS_PORT = _leds_beep_state;
+}
 
 /* SMC CS0 (ISP1582) is already configured by the loader/resident firmware. */
 extern "C" void SMC_Setup(void) { }
@@ -324,6 +385,8 @@ extern "C" int main(void)
     D14_WR32(D14_OFF_INT, 0xFFFFFFFFu); /* clear pending D14 status bits */
 
     LCD_Init();
+    LCD_Status("Buzzer own_stack OK");
+    Buzzer_PlayBootChime();
 
     while (1) {
         USB_ReceiveBuf_EP1RX_Parse();

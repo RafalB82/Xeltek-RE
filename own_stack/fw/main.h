@@ -13,6 +13,9 @@ extern "C" {
     void ISR_Setup(BYTE id, DWORD smr, DWORD fn);
     void ISR_Enable(BYTE id);
     void Beep(int ms);
+    void Buzzer_Off(void);
+    void Buzzer_Tone(DWORD freq_hz, DWORD duration_ms);
+    void Buzzer_PlayBootChime(void);
     void DBGU_Init(int mr, int baud, unsigned int mck);
     void WaitByTimerMks(int us);
     void WaitByTimerMs(int ms);
