@@ -1,6 +1,6 @@
 # XC2S50E bitstream — regeneration from `sded5-fpga` materials
 
-**Bilingual document: [English](README.en.md) · [Polski](README.md)**
+**Bilingual document: [English](README.en.md) · [Polish](README.md)**
 
 ## Status: DONE (2026-12-19)
 

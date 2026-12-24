@@ -1,6 +1,6 @@
 # Firmware wgrywany przez `SP6100.EXE` i własny obraz `.usb`
 
-**Dokument dwujęzyczny: [Polski](FIRMWARE_I_USB.md) · [English](en/FIRMWARE_I_USB.md)**
+**Dokument dwujęzyczny: [Polski](FIRMWARE_I_USB.md) · [English](en/FIRMWARE_AND_USB.md)**
 
 Stan: 2026-12-19, wydanie `nsp61x_2026-01-29`, sprzęt SP611S na USB High-Speed.
 

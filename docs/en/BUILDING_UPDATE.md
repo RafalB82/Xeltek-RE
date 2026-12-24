@@ -1,6 +1,6 @@
 # Structure of a `.usb` algorithm and a complete update
 
-**Bilingual document: [English](BUDOWA_AKTUALIZACJI.md) · [Polski](../BUDOWA_AKTUALIZACJI.md)**
+**Bilingual document: [English](BUILDING_UPDATE.md) · [Polish](../BUDOWA_AKTUALIZACJI.md)**
 
 Status: 2026-12-19. This document describes what the algorithm firmware loaded
 into the Xeltek SUPERPRO 610P/611S programmer consists of, and what has to be
@@ -65,7 +65,7 @@ A `.usb` image is **complete, standalone bare-metal ARM firmware** loaded at
    - controlling the FPGA pin-driver through registers `0x30000000`/`+2`,
    - data stream through `0x10080000`,
    - data/progress events to the host (types `0x05`, `0x06`, `0x09`, `0x11..0x23`,
-     `0x03`/`0x04`, `0x15`, `0x18`, `0x19` — see `docs/en/ANALIZA.md` §3.3).
+     `0x03`/`0x04`, `0x15`, `0x18`, `0x19` — see `docs/en/ANALYSIS.md` §3.3).
 4. **`cmd 0x0f` token table** — 512-byte response built from a table of pointers to
    strings, e.g.:
    `Program\0Read\0Verify\0Blank_check\0Erase\0$\0o\0$\0...`
@@ -90,7 +90,7 @@ Minimum set compatible with the application:
 - **`{u16 1, u16 idx}` / `{u16 8, u16 arg}`** — start pin test / operation,
 - event loop on EP1 IN: `0x05`/`0x06` (data read/write via PIPE01/00), `0x09`
   progress, `0x11..0x23` `.BIN` file requests, `0x03`/`0x04` completion.
-- Parameters from the `0x29c` block (offsets in `docs/en/ANALIZA.md` §3.4) must be
+- Parameters from the `0x29c` block (offsets in `docs/en/ANALYSIS.md` §3.4) must be
   interpreted in algorithm logic: pin count, zones, unit sizes, timings, pin masks
   and algorithm name.
 
@@ -131,7 +131,7 @@ Minimum set compatible with the application:
   Key points: inherit D14 state from the loader (no `USB_Init`), 16-bit D14 writes,
   direct `D14_INT` polling, MMU mapping of `0xFFF00000`, INIT/DONE sequence as in
   stock `resource180`. Details and results: `own_stack/README.en.md`,
-  `docs/en/ANALIZA.md` §10.
+  `docs/en/ANALYSIS.md` §10.
 
 ### Packaging `.usb`
 1. Build the ARM image (max `0x2fa00` B, raw, zero-pad if needed).

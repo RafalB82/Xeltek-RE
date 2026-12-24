@@ -1,6 +1,6 @@
 # Pinout and FPGA tests of the 48-pin socket (SP611S/610P)
 
-**Bilingual document: [Polski](README.md) · [English](README.en.md)**
+**Bilingual document: [English](README.en.md) · [Polish](README.md)**
 
 Status: **2026-12-23, verified live** on SP611S (XC2S50E FT256, USB
 High-Speed, own `own_stack`). Logs: `../../live/pinout/`.

@@ -1,6 +1,6 @@
 # SUPERPRO 610P / 611S — analysis of release `nsp61x_2026-01-29`
 
-**Bilingual document: [English](ANALIZA.md) · [Polski](../ANALIZA.md)**
+**Bilingual document: [English](ANALYSIS.md) · [Polish](../ANALIZA.md)**
 
 Source: `nsp61x_2026-01-29/` (unpacked `nsp61x.zip`, build 2026-01-29).
 Static analysis: Ghidra 12.1.4 (REA MCP) + scripts in `tools/`.
@@ -381,7 +381,7 @@ description `PIC33FJ64GS606`, zone `...Flash...`, package `QFN64`.
 - `tools/usb_algo.py info|decrypt|encrypt <file.usb>` — header, XOR decryption, ARM dump.
 - `tools/xeltek_db.py list|show <USBLIB> [phrase]` — `device.wrz` + TLV from `.wls`.
 - `tools/extract_windows_firmware.py` — extracts firmware sent by `SP6100.EXE`
-  to `out/windows_upload_2026-01-29/` (details: `docs/en/FIRMWARE_I_USB.md`).
+  to `out/windows_upload_2026-01-29/` (details: `docs/en/FIRMWARE_AND_USB.md`).
 - `tools/build_own_usb.py` — builds a custom `.usb` image with a new header/token
   (`out/own_usb/OWN_ALGO.usb`).
 - `tools/probe_own_usb.py` — live test loading the custom `.usb`.

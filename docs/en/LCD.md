@@ -1,6 +1,6 @@
 # Driving the SP611S programmer LCD (20×4 HD44780)
 
-**Bilingual document: [English](LCD.md) · [Polski](../LCD.md)**
+**Bilingual document: [English](LCD.md) · [Polish](../LCD.md)**
 
 Status: 2026-12-24 — **verified statically from `sp601SST` binary disassembly and live on SP611S**
 (custom driver in `own_stack`, tested on the physical LCD panel).
@@ -95,8 +95,84 @@ In `own_stack` `LCD_Print(line, str)` sets `(BYTE)line` and writes exactly 20 ch
 
 ## 4. Minimal standalone example
 
-Same register-level C code as in the Polish version (`docs/LCD.md` §4): 16-bit accesses on `0x30040004`, SODR/CODR on
-PIOA/PIOB (`0xFFFFF430/434` and `0xFFFFF630/634`), with BF polling and timed-write fallback.
+```c
+#include <stdint.h>
+
+#define LCD_PORT     (*(volatile uint16_t *)0x30040004u)
+#define PIOA_SODR    (*(volatile uint32_t *)0xFFFFF430u)
+#define PIOA_CODR    (*(volatile uint32_t *)0xFFFFF434u)
+#define PIOA_OER     (*(volatile uint32_t *)0xFFFFF410u)
+#define PIOA_PER     (*(volatile uint32_t *)0xFFFFF400u)
+#define PIOB_SODR    (*(volatile uint32_t *)0xFFFFF630u)
+#define PIOB_CODR    (*(volatile uint32_t *)0xFFFFF634u)
+#define PIOB_OER     (*(volatile uint32_t *)0xFFFFF610u)
+#define PIOB_PER     (*(volatile uint32_t *)0xFFFFF600u)
+
+#define LCD_E_MASK   (1u << 16)   /* PA16 */
+#define LCD_RW_MASK  (1u << 17)   /* PA17 */
+#define LCD_RS_MASK  (1u << 18)   /* PA18 */
+#define LCD_D7Z_MASK (1u << 25)   /* PB25 */
+
+static volatile int g_lcd_timed = 0;
+
+static inline void lcd_delay_us(unsigned us) { volatile unsigned n = us * 20; while (n--) __asm__ volatile("nop"); }
+static inline void lcd_delay_ms(unsigned ms) { lcd_delay_us(ms * 1000u); }
+
+static void lcd_wait_ready(void)
+{
+    if (g_lcd_timed) { lcd_delay_ms(2); return; }
+    for (unsigned n = 0; n < 4000; n++) {
+        PIOA_SODR = LCD_RW_MASK;
+        PIOB_SODR = LCD_D7Z_MASK;
+        PIOA_CODR = LCD_RS_MASK | LCD_E_MASK;
+        PIOA_SODR = LCD_E_MASK;
+        lcd_delay_us(2);
+        uint16_t v = LCD_PORT;
+        PIOA_CODR = LCD_E_MASK;
+        if (!(v & 0x80u)) { lcd_delay_us(2); return; }
+    }
+    g_lcd_timed = 1;  /* BF read timeout -> timed writes; never disable LCD */
+}
+
+static void lcd_write(uint8_t val, int data_mode)
+{
+    lcd_wait_ready();
+    PIOA_CODR = LCD_E_MASK | LCD_RW_MASK;
+    if (data_mode) PIOA_SODR = LCD_RS_MASK; else PIOA_CODR = LCD_RS_MASK;
+    PIOB_CODR = LCD_D7Z_MASK;
+    lcd_delay_us(2);
+    PIOA_SODR = LCD_E_MASK;
+    lcd_delay_us(2);
+    LCD_PORT = val;
+    lcd_delay_us(2);
+    PIOA_CODR = LCD_E_MASK;
+    lcd_delay_us(2);
+}
+
+void lcd_init_20x4(void)
+{
+    /* Assumes PMC peripheral clocks for PIOA and PIOB are enabled (in own_stack: PIO_Init / PMC_PCER) */
+    PIOA_PER |= (LCD_E_MASK | LCD_RW_MASK | LCD_RS_MASK);
+    PIOA_OER |= (LCD_E_MASK | LCD_RW_MASK | LCD_RS_MASK);
+    PIOB_PER |= LCD_D7Z_MASK;
+    PIOB_OER |= LCD_D7Z_MASK;
+    g_lcd_timed = 0;
+
+    lcd_write(0x01, 0); lcd_delay_ms(3);
+    lcd_write(0x38, 0);
+    lcd_write(0x0C, 0);
+    lcd_write(0x06, 0);
+}
+
+void lcd_print_line(unsigned line, const char *s)
+{
+    static const uint8_t base[4] = { 0x80, 0xC0, 0x94, 0xD4 };
+    if (line > 3) return;
+    lcd_write(base[line], 0);
+    for (int i = 0; i < 20; i++)
+        lcd_write((s && *s) ? (uint8_t)*s++ : ' ', 1);
+}
+```
 
 ## 5. Implementation in `own_stack` and live test (2026-12-24)
 

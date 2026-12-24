@@ -24,16 +24,16 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 
 | Path | Contents |
 |---|---|
-| [`docs/ANALIZA.md`](docs/ANALIZA.md) · [EN](docs/en/ANALIZA.md) | Main RE report: release map, USB layer, protocol, `.usb` format, device database, hardware architecture (AT91SAM9G20, ISP1582, XC2S50E), own stack and live results |
-| [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) · [EN](docs/en/FIRMWARE_I_USB.md) | What `SP6100.EXE` uploads (loader, base firmware, pin-driver, `.usb`), custom `.usb` image, `own_stack` results |
-| [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) · [EN](docs/en/BUDOWA_AKTUALIZACJI.md) | Anatomy of a `.usb` algorithm and a complete update checklist (database, algorithm, pin-driver, parameters) |
-| [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | 48-pin socket pinout plan and 2026-12-23 live results (`xeltek_test48`, probe, D14 bus aliasing, DIP pin map) |
-| [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) · [EN](docs/en/ANALIZA_SP601SST_FPGA.md) | Official SP611S self-test (`sp601SST.usb`): FPGA/pin-driver control, bitstream fetch, voltage calibration and 2026-12-24 live results |
-| [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) · [EN](docs/en/ANALIZA_SP6K_TEST_FPGA.md) | Analysis of the 144-pin `sp6k__st.usb` test (`Xeltek-6100N-Test.zip`) and comparison with SP611S FPGA/pin-driver |
-| [`docs/LCD.md`](docs/LCD.md) · [EN](docs/en/LCD.md) | SP611S LCD (20×4 HD44780): data port `0x30040004`, control pins, HD44780 sequences and `own_stack` LCD driver |
-| [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Custom ARM firmware for the programmer, Python host tools, `.usb` packaging and the rebuilt XC2S50E bitstream |
-| [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | XC2S50E bitstream rebuilt from `sded5-fpga` with ISE 6.3i/Wine and native ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, both live-verified) |
-| [`own_stack/fpga/pinout/`](own_stack/fpga/pinout/README.md) · [EN](own_stack/fpga/pinout/README.en.md) | 48-line socket test/probe bitstreams, SP611S 48-ball list, full DIP-48 pin map and D14/USB EBI aliasing notes |
+| [`docs/en/ANALYSIS.md`](docs/en/ANALYSIS.md) · [PL](docs/ANALIZA.md) | Main RE report: release map, USB layer, protocol, `.usb` format, device database, hardware architecture (AT91SAM9G20, ISP1582, XC2S50E), own stack and live results |
+| [`docs/en/FIRMWARE_AND_USB.md`](docs/en/FIRMWARE_AND_USB.md) · [PL](docs/FIRMWARE_I_USB.md) | What `SP6100.EXE` uploads (loader, base firmware, pin-driver, `.usb`), custom `.usb` image, `own_stack` results |
+| [`docs/en/BUILDING_UPDATE.md`](docs/en/BUILDING_UPDATE.md) · [PL](docs/BUDOWA_AKTUALIZACJI.md) | Anatomy of a `.usb` algorithm and a complete update checklist (database, algorithm, pin-driver, parameters) |
+| [`docs/en/PINOUT_TEST_PLAN.md`](docs/en/PINOUT_TEST_PLAN.md) · [PL](docs/PLAN_TESTU_PINOUTU.md) | 48-pin socket pinout plan and 2026-12-23 live results (`xeltek_test48`, probe, D14 bus aliasing, DIP pin map) |
+| [`docs/en/SP601SST_FPGA_ANALYSIS.md`](docs/en/SP601SST_FPGA_ANALYSIS.md) · [PL](docs/ANALIZA_SP601SST_FPGA.md) | Official SP611S self-test (`sp601SST.usb`): FPGA/pin-driver control, bitstream fetch, voltage calibration and 2026-12-24 live results |
+| [`docs/en/SP6K_TEST_FPGA_ANALYSIS.md`](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) · [PL](docs/ANALIZA_SP6K_TEST_FPGA.md) | Analysis of the 144-pin `sp6k__st.usb` test (`Xeltek-6100N-Test.zip`) and comparison with SP611S FPGA/pin-driver |
+| [`docs/en/LCD.md`](docs/en/LCD.md) · [PL](docs/LCD.md) | SP611S LCD (20×4 HD44780): data port `0x30040004`, control pins, HD44780 sequences and `own_stack` LCD driver |
+| [`own_stack/README.en.md`](own_stack/README.en.md) · [PL](own_stack/README.md) | Custom ARM firmware for the programmer, Python host tools, `.usb` packaging and the rebuilt XC2S50E bitstream |
+| [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) · [PL](own_stack/fpga/README.md) | XC2S50E bitstream rebuilt from `sded5-fpga` with ISE 6.3i/Wine and native ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, both live-verified) |
+| [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) · [PL](own_stack/fpga/pinout/README.md) | 48-line socket test/probe bitstreams, SP611S 48-ball list, full DIP-48 pin map and D14/USB EBI aliasing notes |
 | [`tools/`](tools/) | RE and protocol tooling: `.usb` decrypt/encrypt, database parser, unpackers, live probes, safe Rigol DP832 power-cycle helper |
 | [`analysis/`](analysis/) | Ghidra decompilation extracts and analysis helper scripts |
 | [`live/`](live/) | Protocol captures and test logs from the live SP611S sessions |
@@ -86,7 +86,7 @@ tests on the programmer, and the public `beketata/sded5-*` project.
   CH47..CH24), and the D14/USB EBI aliasing finding
   (writable FPGA registers must avoid `A_i` 12, 13, 14, 16, 22). The 40-line
   socket map in `research/sded5-fpga/xeltek.ucf` is not valid for SP611S (only
-  14/40 balls match). Details: `own_stack/fpga/pinout/README.md`.
+  14/40 balls match). Details: `own_stack/fpga/pinout/README.en.md`.
   `own_stack` still does not control socket power or static keys
   (`cmd 8/18/79/136` are no-ops).
 
@@ -129,18 +129,19 @@ voltage/current setpoints; switch OFF, wait until current is ~0 A and at least
 
 ## Documentation languages
 
-Every document has a Polish and English version:
+Every document has an English and a Polish version (English files live in `docs/en/` with
+English filenames; Polish files live in `docs/` with Polish filenames):
 
-- [`docs/ANALIZA.md`](docs/ANALIZA.md) (PL) · [`docs/en/ANALIZA.md`](docs/en/ANALIZA.md) (EN)
-- [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) (PL) · [`docs/en/FIRMWARE_I_USB.md`](docs/en/FIRMWARE_I_USB.md) (EN)
-- [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) (PL) · [`docs/en/BUDOWA_AKTUALIZACJI.md`](docs/en/BUDOWA_AKTUALIZACJI.md) (EN)
-- [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PLAN_TESTU_PINOUTU.md`](docs/en/PLAN_TESTU_PINOUTU.md) (EN)
-- [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) (PL) · [`docs/en/ANALIZA_SP601SST_FPGA.md`](docs/en/ANALIZA_SP601SST_FPGA.md) (EN)
-- [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) (PL) · [`docs/en/ANALIZA_SP6K_TEST_FPGA.md`](docs/en/ANALIZA_SP6K_TEST_FPGA.md) (EN)
-- [`docs/LCD.md`](docs/LCD.md) (PL) · [`docs/en/LCD.md`](docs/en/LCD.md) (EN)
-- [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
-- [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
-- [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL) · [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN)
+- [`docs/en/ANALYSIS.md`](docs/en/ANALYSIS.md) (EN) · [`docs/ANALIZA.md`](docs/ANALIZA.md) (PL)
+- [`docs/en/FIRMWARE_AND_USB.md`](docs/en/FIRMWARE_AND_USB.md) (EN) · [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) (PL)
+- [`docs/en/BUILDING_UPDATE.md`](docs/en/BUILDING_UPDATE.md) (EN) · [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) (PL)
+- [`docs/en/PINOUT_TEST_PLAN.md`](docs/en/PINOUT_TEST_PLAN.md) (EN) · [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL)
+- [`docs/en/SP601SST_FPGA_ANALYSIS.md`](docs/en/SP601SST_FPGA_ANALYSIS.md) (EN) · [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) (PL)
+- [`docs/en/SP6K_TEST_FPGA_ANALYSIS.md`](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) (EN) · [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) (PL)
+- [`docs/en/LCD.md`](docs/en/LCD.md) (EN) · [`docs/LCD.md`](docs/LCD.md) (PL)
+- [`own_stack/README.en.md`](own_stack/README.en.md) (EN) · [`own_stack/README.md`](own_stack/README.md) (PL)
+- [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN) · [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL)
+- [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN) · [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL)
 
 Polish documents are the original working notes; `docs/en/` holds their English
 translations.

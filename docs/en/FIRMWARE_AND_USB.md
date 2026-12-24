@@ -1,6 +1,6 @@
 # Firmware uploaded by `SP6100.EXE` and our own `.usb` image
 
-**Bilingual document: [English](FIRMWARE_I_USB.md) · [Polski](../FIRMWARE_I_USB.md)**
+**Bilingual document: [English](FIRMWARE_AND_USB.md) · [Polish](../FIRMWARE_I_USB.md)**
 
 Status: 2026-12-19, release `nsp61x_2026-01-29`, SP611S hardware on USB High-Speed.
 
@@ -33,7 +33,7 @@ Notes:
   standard USB path** of `SP6100.EXE`; `initbin.bin` is used by TestSP/TTLTest/CopyCF
   tools, and `loader_.bin` appears in CF card handling code.
 - `.usb` is a **16-byte ASCII header + XOR-obfuscated ARM image** (see
-  `docs/en/ANALIZA.md` §4). `SP6100.EXE` decrypts the file itself and sends the plain
+  `docs/en/ANALYSIS.md` §4). `SP6100.EXE` decrypts the file itself and sends the plain
   image to `0x20000000` (zero-padded to `0x2fa00`).
 - Pin-driver `.BIN` is not ARM code — it is configuration data passed via `cmd 2` /
   PIPE00 to the FPGA.
@@ -113,6 +113,6 @@ Test script: `tools/probe_own_usb.py`.
   `cmd 1` on `0x30000010..16` works (`0xA55A→0xA55A`, `0x1234→0x1234`,
   `enable_reg=1` blocks writes; `0x30000014=0x0000`).
   Log: `own_stack/live/own_fpga_xc2s50e_test.log`; see
-  `own_stack/fpga/README.en.md` and `docs/en/ANALIZA.md` §10.
+  `own_stack/fpga/README.en.md` and `docs/en/ANALYSIS.md` §10.
 - Log: `own_stack/live/own_stack_test.log`; dumps `own_stack/live/own_cmd0f.bin`,
   `own_stack/live/own_cmd0c.bin`.

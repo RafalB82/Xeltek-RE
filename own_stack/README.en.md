@@ -1,10 +1,10 @@
 # own_stack — custom stack for Xeltek SUPERPRO 610P/611S
 
-**Bilingual document: [English](README.en.md) · [Polski](README.md)**
+**Bilingual document: [English](README.en.md) · [Polish](README.md)**
 
 Status: 2026-12-19. Built and verified live on **SP611S** (USB High-Speed, firmware
 loaded through `loader.bin`). Source materials: public project `beketata/sded5-*`
-(Habr 430634), our RE of `nsp61x_2026-01-29` and `docs/ANALIZA.md`.
+(Habr 430634), our RE of `nsp61x_2026-01-29` and `docs/en/ANALYSIS.md`.
 
 ## Contents
 
