@@ -7,7 +7,13 @@ ISE63_win_dev.iso.aria2
 # Extracted vendor firmware / derived proprietary images
 out/windows_upload_2026-01-29/
 out/own_usb/
+out/sp6k_test/
+out/sp601s_test/
 live/resource180.bin
+
+# Vendor diagnostic tools / self-test packages (publicly downloadable from
+# https://www.xeltek.com/software/dxwritingtool/ and Xeltek service packages)
+Xeltek_test/
 
 # Build noise
 own_stack/fw/*.o

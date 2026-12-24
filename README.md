@@ -28,6 +28,7 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 | [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) · [EN](docs/en/FIRMWARE_I_USB.md) | What `SP6100.EXE` uploads (loader, base firmware, pin-driver, `.usb`), custom `.usb` image, `own_stack` results |
 | [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) · [EN](docs/en/BUDOWA_AKTUALIZACJI.md) | Anatomy of a `.usb` algorithm and a complete update checklist (database, algorithm, pin-driver, parameters) |
 | [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | 48-pin socket pinout plan and 2026-12-23 live results (`xeltek_test48`, probe, D14 bus aliasing, DIP pin map) |
+| [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) · [EN](docs/en/ANALIZA_SP601SST_FPGA.md) | Official SP611S self-test (`sp601SST.usb`): FPGA/pin-driver control, bitstream fetch, voltage calibration and 2026-12-24 live results |
 | [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Custom ARM firmware for the programmer, Python host tools, `.usb` packaging and the rebuilt XC2S50E bitstream |
 | [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | XC2S50E bitstream rebuilt from `sded5-fpga` with ISE 6.3i/Wine and native ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, both live-verified) |
 | [`own_stack/fpga/pinout/`](own_stack/fpga/pinout/README.md) · [EN](own_stack/fpga/pinout/README.en.md) | 48-line socket test/probe bitstreams, SP611S 48-ball list, full DIP-48 pin map and D14/USB EBI aliasing notes |
@@ -132,6 +133,7 @@ Every document has a Polish and English version:
 - [`docs/FIRMWARE_I_USB.md`](docs/FIRMWARE_I_USB.md) (PL) · [`docs/en/FIRMWARE_I_USB.md`](docs/en/FIRMWARE_I_USB.md) (EN)
 - [`docs/BUDOWA_AKTUALIZACJI.md`](docs/BUDOWA_AKTUALIZACJI.md) (PL) · [`docs/en/BUDOWA_AKTUALIZACJI.md`](docs/en/BUDOWA_AKTUALIZACJI.md) (EN)
 - [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PLAN_TESTU_PINOUTU.md`](docs/en/PLAN_TESTU_PINOUTU.md) (EN)
+- [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) (PL) · [`docs/en/ANALIZA_SP601SST_FPGA.md`](docs/en/ANALIZA_SP601SST_FPGA.md) (EN)
 - [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
 - [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
 - [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL) · [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN)
