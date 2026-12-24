@@ -2,6 +2,8 @@
 
 **Dokument dwujęzyczny: [Polski](LCD.md) · [English](en/LCD.md)**
 
+![Fizyczny ekran LCD programatora SP611S z własnym sterownikiem `own_stack`: napis `Hacked by RafalB82` i wiersze statusu](images/sp611s_lcd_hacked.jpeg)
+
 Stan: 2026-12-24 — **zweryfikowane statycznie z binarnego `sp601SST` i na żywo na SP611S**
 (własny sterownik w `own_stack`, test na fizycznym ekranie LCD).
 

@@ -2,6 +2,8 @@
 
 **Repozytorium dwujęzyczne: [English](README.md) · [Polski](README.pl.md)**
 
+![SP611S z `own_stack` — fizyczny ekran LCD 20×4 z napisem `Hacked by RafalB82`](docs/images/sp611s_lcd_hacked.jpeg)
+
 Notatki z reverse engineeringu, narzędzia oraz działający własny stos dla
 programatora USB Xeltek SUPERPRO 610P/611S (wydanie aplikacji
 `nsp61x_2026-01-29`, sprzęt SP611S, AT91SAM9G20 + ISP1582 + Xilinx XC2S50E).

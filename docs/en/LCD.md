@@ -2,6 +2,8 @@
 
 **Bilingual document: [English](LCD.md) · [Polish](../LCD.md)**
 
+![Physical LCD screen of the SP611S programmer running our own `own_stack` LCD driver: `Hacked by RafalB82` banner and status lines](../images/sp611s_lcd_hacked.jpeg)
+
 Status: 2026-12-24 — **verified statically from `sp601SST` binary disassembly and live on SP611S**
 (custom driver in `own_stack`, tested on the physical LCD panel).
 
