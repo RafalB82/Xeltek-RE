@@ -73,25 +73,27 @@ class FlashDumper:
         self.dev = None
         self._open_usb()
 
-    def _open_usb(self):
-        self.dev = usb.core.find(idVendor=0x6022, idProduct=0x5000)
-        if self.dev is None:
-            raise SystemExit("Brak urzadzenia 6022:5000 na USB na tym hoscie!")
-        print(f"USB: bus={self.dev.bus} addr={self.dev.address} speed={self.dev.speed} bcdUSB={self.dev.bcdUSB:#x}", flush=True)
-        if self.dev.speed != 3:
-            raise SystemExit(f"Programator NIE jest w USB High-Speed (speed={self.dev.speed})! Przerwano.")
+    def _open_usb(self, booted=False):
         for attempt in range(8):
+            self.dev = usb.core.find(idVendor=0x6022, idProduct=0x5000)
+            if self.dev is None:
+                time.sleep(0.5)
+                continue
+            print(f"USB: bus={self.dev.bus} addr={self.dev.address} speed={self.dev.speed} bcdUSB={self.dev.bcdUSB:#x}", flush=True)
+            if self.dev.speed != 3:
+                raise SystemExit(f"Programator NIE jest w USB High-Speed (speed={self.dev.speed})! Przerwano.")
             try:
-                try:
-                    self.dev.set_configuration()
-                except Exception:
-                    pass
+                if not booted:
+                    try:
+                        if self.dev.get_active_configuration().bConfigurationValue != 1:
+                            self.dev.set_configuration()
+                    except Exception:
+                        pass
                 usb.util.claim_interface(self.dev, 0)
                 return
             except usb.core.USBError as e:
                 print(f"claim_interface retry {attempt}: {e}", flush=True)
                 time.sleep(0.5)
-                self.dev = usb.core.find(idVendor=0x6022, idProduct=0x5000)
         raise SystemExit("Nie udalo sie zclaimowac interfejsu USB")
 
     def wr(self, ep, data, timeout=30000):
@@ -141,16 +143,27 @@ class FlashDumper:
         if prefix:
             payload = bytes(prefix) + b"\x00" * (512 - len(prefix))
             self.wr(EP2O, payload, timeout=5000)
-        data = self.rd_exact(EP2I, ep2_read_len, timeout=15000)
+        try:
+            data = self.rd_exact(EP2I, ep2_read_len, timeout=15000)
+        except Exception as e:
+            print(f"  EP2 IN blad ({e}) — odczytuje status EP1 IN i czyszcze EP2 IN...", flush=True)
+            st = self.rd_exact(EP1I, 64, timeout=3000)
+            print(f"  status po bledzie EP2 IN: {st[:8].hex()}", flush=True)
+            for _ in range(8):
+                try:
+                    self.dev.read(EP2I, 512, timeout=300)
+                except Exception:
+                    break
+            raise
         st = self.rd_exact(EP1I, 64, timeout=10000)
         extra = st[2] | (st[3] << 8)
         return st[0], extra, data
 
     def snapshot(self, out_path=None):
-        st, extra, raw = self.flash_cmd(0, ep2_read_len=1024)
+        st, extra, raw = self.flash_cmd(0, ep2_read_len=512)
         if st != 3:
             raise SystemExit(f"cmd 0x30 snapshot blad: status={st} extra={extra:#x}")
-        words = struct.unpack("<256I", raw)
+        words = struct.unpack("<128I", raw)
         wcount = words[1]
         info = decode_snapshot(words[:wcount])
         print_snapshot(info)
@@ -197,14 +210,13 @@ class FlashDumper:
 
 
 def decode_snapshot(words):
-    # Layout from spi_probe.cpp: magic(0), count(1), PCSR, MCKR, PLLAR, SR, MRCR, then 3x8 PIO, SPI0(7), SPI1(7), SMC(32), END
+    # Sequential layout from spi_probe.cpp: magic(0), count(1), PCSR, MCKR, PLLAR, SR, MRCR, then 3x8 PIO, SPI0(7), SPI1(7), SMC(32), END
     pcsr, mckr, pllar, pmc_sr, mrcr = words[2:7]
     info = {
         "magic_hex": f"{words[0]:08x}", "words": len(words),
         "pmc_pcsr": pcsr, "pmc_mckr": mckr, "pmc_pllar": pllar, "pmc_sr": pmc_sr, "matrix_mrcr": mrcr,
         "spi0_clk_on": bool(pcsr & (1 << 12)), "spi1_clk_on": bool(pcsr & (1 << 13)),
-        "pio": {}, "spi0_regs": list(words[30:37]), "spi1_regs": list(words[37:44]),
-        "smc": list(words[44:76]),
+        "pio": {},
     }
     idx = 7
     for p in range(3):
@@ -223,6 +235,13 @@ def decode_snapshot(words):
             "PSR": psr, "ABSR": absr, "OSR": osr, "PDSR": pdsr, "ODSR": odsr,
             "MDSR": mdsr, "IMR": imr, "PPUSR": ppusr, "active_pins": pins,
         }
+    info["spi0_regs"] = list(words[idx:idx + 7])
+    idx += 7
+    info["spi1_regs"] = list(words[idx:idx + 7])
+    idx += 7
+    info["smc"] = list(words[idx:idx + 32])
+    idx += 32
+    info["end_marker"] = words[idx] if idx < len(words) else 0
     return info
 
 
@@ -327,8 +346,7 @@ def dump_flash(d, port, pin, mode, scbr, out_dir, chunk=32768):
         eq0 = (p0_d2 == p0_03) if (p0_d2 is not None and p0_03 is not None) else False
         a1 = (1 << b_bits)
         p1_d2, _ = d.spi_xfer([0xD2, (a1 >> 16) & 0xFF, (a1 >> 8) & 0xFF, a1 & 0xFF, 0, 0, 0, 0], min(page_size, 512), cs_port=port, cs_pin=pin, scbr=scbr, mode=mode)
-        a1_linear = page_size
-        a1_03_addr = (page_size and (((1) << b_bits)))  # page 1 byte 0 in 24-bit field
+        a1_03_addr = (1 << b_bits)  # page 1 byte 0 in 24-bit field
         p1_03, _ = d.spi_xfer([0x03, (a1_03_addr >> 16) & 0xFF, (a1_03_addr >> 8) & 0xFF, a1_03_addr & 0xFF], min(page_size, 512), cs_port=port, cs_pin=pin, scbr=scbr, mode=mode)
         eq1 = (p1_d2 == p1_03) if (p1_d2 is not None and p1_03 is not None) else False
         print(f"  Kontrola krzyzowa 03h vs D2h: strona0={eq0}, strona1={eq1} (pierwsze 16 B strony0: {(p0_03 or b'')[:16].hex()})", flush=True)
@@ -365,6 +383,19 @@ def dump_flash(d, port, pin, mode, scbr, out_dir, chunk=32768):
                 print(f"  odczytano {off}/{capacity} B ({100.0*off/capacity:.1f}%) w {dt:.1f} s", flush=True)
     sha = hashlib.sha256(open(fname, "rb").read()).hexdigest()
     print(f"ZAPISANO: {fname}\nSHA-256: {sha}", flush=True)
+
+    # Full stream packing verification: compare D2 page reads at offsets in the saved file
+    if is_dataflash:
+        blob = open(fname, "rb").read()
+        test_pages = sorted({1, 2, 3, 7, 16, 63, 255, nr_pages // 3, nr_pages // 2, nr_pages - 2, nr_pages - 1})
+        mism = []
+        for pg in test_pages:
+            a = pg << b_bits
+            ref, _ = d.spi_xfer([0xD2, (a >> 16) & 0xFF, (a >> 8) & 0xFF, a & 0xFF, 0, 0, 0, 0], page_size,
+                                cs_port=port, cs_pin=pin, scbr=scbr, mode=mode)
+            if ref != blob[pg * page_size:(pg + 1) * page_size]:
+                mism.append(pg)
+        print(f"Weryfikacja stron D2 vs plik ({len(test_pages)} stron rozlozonych po flashu): bledne={mism} -> {'OK 100%' if not mism else 'BLAD!'}", flush=True)
     return fname
 
 

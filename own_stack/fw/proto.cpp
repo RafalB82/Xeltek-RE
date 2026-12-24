@@ -176,29 +176,42 @@ extern "C" void USB_BlockMemory_Send(void)
     send_from_memory(addr, size);
 }
 
-/* Paced EP2 IN sender for larger read-only dumps: waits for host to consume
- * each 512-byte packet (D14 EP2TX interrupt flag) with a bounded timeout so
- * the ARM can never hang if the host stops reading. */
+/* EP2 IN sender for dumps: reuses the proven 16-bit ep2_send_packet path
+ * (16-bit register accesses + inter-packet delay, no 32-bit D14_INT polling). */
 static bool send_mem_paced(const BYTE *src, DWORD size)
 {
     for (DWORD off = 0; off < size; off += 512) {
-        if (off > 0) {
-            DWORD guard = 80000000u;
-            while (!(D14_RD32(D14_OFF_INT) & eUSBMSK_EP2TX_CHECK)) {
-                if (--guard == 0) return false;
-            }
-            D14_WR32(D14_OFF_INT, eUSBMSK_EP2TX_CHECK);
-        }
-        WORD w[256];
         DWORD chunk = size - off;
         if (chunk > 512) chunk = 512;
-        for (int i = 0; i < 512; i++)
-            ((BYTE *)w)[i] = ((DWORD)i < chunk) ? src[off + i] : 0;
-        D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP2TX);
-        D14_WR16(D14_OFF_BUFLEN, 512);
-        for (int i = 0; i < 256; i++)
-            D14_WR16(D14_OFF_DATA, w[i]);
+        ep2_send_packet(src + off, (int)chunk);
     }
+    return true;
+}
+
+/* Receive one EP2 OUT prefix packet for cmd 0x30 using 16-bit D14 accesses.
+ * Clears stale EP2RX flag BEFORE polling (host only starts EP2 OUT payload
+ * several ms after the EP1 OUT header, which is already consumed). */
+static bool ep2_receive_prefix(BYTE *dst, int maxlen, int *got)
+{
+    D14_WR16(D14_OFF_INT, (WORD)eUSBMSK_EP2RX_CHECK);
+    DWORD guard = 40000000u;
+    WORD raw;
+    do {
+        raw = D14_RD16(D14_OFF_INT);
+        if (raw & eUSBMSK_EP2RX_CHECK) break;
+    } while (--guard > 0);
+    if (!(raw & eUSBMSK_EP2RX_CHECK)) return false;
+
+    D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP2RX);
+    WORD len = D14_RD16(D14_OFF_BUFLEN);
+    if (len > maxlen) len = (WORD)maxlen;
+    for (unsigned i = 0; i < len; i += 2) {
+        WORD w = D14_RD16(D14_OFF_DATA);
+        dst[i] = (BYTE)(w & 0xFF);
+        if (i + 1 < (unsigned)maxlen && i + 1 < len) dst[i + 1] = (BYTE)(w >> 8);
+    }
+    D14_WR16(D14_OFF_INT, (WORD)eUSBMSK_EP2RX_CHECK);
+    *got = len;
     return true;
 }
 
@@ -413,7 +426,7 @@ extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
                 int rc = 0;
                 if (n_write > 0) {
                     int got = 0;
-                    if (!ep2_receive_chunk(_spi_wr_buf, 512, &got) || got < (int)n_write)
+                    if (!ep2_receive_prefix(_spi_wr_buf, 512, &got) || got < (int)n_write)
                         rc = -5; /* short prefix transfer on EP2 OUT */
                 }
                 if (rc == 0)
