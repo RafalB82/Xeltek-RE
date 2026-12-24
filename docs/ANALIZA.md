@@ -525,8 +525,10 @@ dokładnie dla `nsp61x`/SP611S):
 Zbudowano kompletny własny stos na podstawie materiałów `beketata/sded5-*`
 i naszych ustaleń: firmware ARM (`own_stack/fw/`, `arm-none-eabi-g++` 14.2.1),
 host Python (`own_stack/host/`), pakowanie `.usb` (`own_stack/out/OWN_STACK.usb`,
-nagłówek `5a17c0de20261220`, obraz 12 054 B) oraz konwersja bitstreamu FPGA.
+nagłówek `5a17c0de20261220`, obraz 12 054 B w buildzie z 2026-12-19) oraz konwersja bitstreamu FPGA.
 Szczegóły: `own_stack/README.md`, log: `own_stack/live/own_stack_test.log`.
+*(Aktualizacja 2026-12-24: dodano działający sterownik wyświetlacza LCD 20×4 HD44780 na `0x30040004` + PA16/PA17/PA18/PB25;
+aktualny obraz `fw.bin` ma 13 674 B. Opis i wyniki live: `docs/LCD.md`.)*
 
 ### 10.1 Kluczowe szczegóły implementacji (na podstawie testów)
 

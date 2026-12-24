@@ -97,10 +97,11 @@ Test script: `tools/probe_own_usb.py`.
 
 - Sources: `own_stack/fw/`, host: `own_stack/host/`, documentation:
   `own_stack/README.md` (PL) / `own_stack/README.en.md` (EN).
-- Built firmware: 12 054 B, linked at `0x20000000`.
+- Built firmware: 12 054 B originally (2026-12-19); **13 674 B (`0x356a`) after adding the 20×4 LCD driver
+  (2026-12-24, see `docs/en/LCD.md`)**, linked at `0x20000000`.
 - `.usb`: `own_stack/out/OWN_STACK.usb` (header `5a17c0de20261220`, XOR key
-  `12566024b2e12f0a`, SHA-256
-  `aceb94eef82af1ccf918b356c41304042b44edac6080a9eae45f71eccd8b3767`).
+  `12566024b2e12f0a`, size 13,690 B, SHA-256 of current LCD build
+  `91aaae9037d19182e22e72d74ef5fd4bba93e00851330edb60fe4da499cd5132`).
 - Live test (SP611S High-Speed): `loader.bin` → `OWN_STACK` → `cmd 7`,
   `cmd 0x0f` (512 B token table), `cmd 0x0b/0x0c`, `cmd 5/0x06`,
   `cmd 2` + stock `GENERAL~.BIN` (`INIT=1 DONE=1`), `cmd 1` (FPGA register

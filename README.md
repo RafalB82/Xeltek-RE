@@ -30,6 +30,7 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 | [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PLAN_TESTU_PINOUTU.md) | 48-pin socket pinout plan and 2026-12-23 live results (`xeltek_test48`, probe, D14 bus aliasing, DIP pin map) |
 | [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) · [EN](docs/en/ANALIZA_SP601SST_FPGA.md) | Official SP611S self-test (`sp601SST.usb`): FPGA/pin-driver control, bitstream fetch, voltage calibration and 2026-12-24 live results |
 | [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) · [EN](docs/en/ANALIZA_SP6K_TEST_FPGA.md) | Analysis of the 144-pin `sp6k__st.usb` test (`Xeltek-6100N-Test.zip`) and comparison with SP611S FPGA/pin-driver |
+| [`docs/LCD.md`](docs/LCD.md) · [EN](docs/en/LCD.md) | SP611S LCD (20×4 HD44780): data port `0x30040004`, control pins, HD44780 sequences and `own_stack` LCD driver |
 | [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Custom ARM firmware for the programmer, Python host tools, `.usb` packaging and the rebuilt XC2S50E bitstream |
 | [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | XC2S50E bitstream rebuilt from `sded5-fpga` with ISE 6.3i/Wine and native ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, both live-verified) |
 | [`own_stack/fpga/pinout/`](own_stack/fpga/pinout/README.md) · [EN](own_stack/fpga/pinout/README.en.md) | 48-line socket test/probe bitstreams, SP611S 48-ball list, full DIP-48 pin map and D14/USB EBI aliasing notes |
@@ -136,6 +137,7 @@ Every document has a Polish and English version:
 - [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PLAN_TESTU_PINOUTU.md`](docs/en/PLAN_TESTU_PINOUTU.md) (EN)
 - [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) (PL) · [`docs/en/ANALIZA_SP601SST_FPGA.md`](docs/en/ANALIZA_SP601SST_FPGA.md) (EN)
 - [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) (PL) · [`docs/en/ANALIZA_SP6K_TEST_FPGA.md`](docs/en/ANALIZA_SP6K_TEST_FPGA.md) (EN)
+- [`docs/LCD.md`](docs/LCD.md) (PL) · [`docs/en/LCD.md`](docs/en/LCD.md) (EN)
 - [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
 - [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
 - [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL) · [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN)

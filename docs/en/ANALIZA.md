@@ -523,7 +523,9 @@ compatible with 610P/611S; no separate project exactly for `nsp61x`/SP611S was f
 A complete custom stack was built from the `beketata/sded5-*` materials and our
 findings: ARM firmware (`own_stack/fw/`, `arm-none-eabi-g++` 14.2.1), Python host
 (`own_stack/host/`), `.usb` packaging (`own_stack/out/OWN_STACK.usb`, header
-`5a17c0de20261220`, image 12 054 B) and FPGA bitstream conversion.
+`5a17c0de20261220`, image 12 054 B in the 2026-12-19 build) and FPGA bitstream conversion.
+*(Update 2026-12-24: added a working 20×4 HD44780 LCD driver on `0x30040004` + PA16/PA17/PA18/PB25; current `fw.bin`
+is 13,674 B. Details and live results: `docs/en/LCD.md`.)*
 Details: `own_stack/README.md` (Polish) / `own_stack/README.en.md` (English),
 log: `own_stack/live/own_stack_test.log`.
 

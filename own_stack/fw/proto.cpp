@@ -277,11 +277,13 @@ static void do_procedure(void)
             if (addr >= 0x30000000u && addr <= 0x300000FFu) {
                 *(volatile WORD *)addr = data;
             }
+            LCD_Status("cmd1: FPGA write");
             status_success(3, 0);
             break;
         case 2: /* read FPGA/IC register word -> status bytes 2..3 */
             data = (addr >= 0x30000000u && addr <= 0x300000FFu)
                    ? *(volatile WORD *)addr : 0;
+            LCD_Status("cmd1: FPGA read");
             status_success(3, data);
             break;
         case 14: /* power on (no-op in own stack) */
@@ -307,8 +309,10 @@ extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
             _isAdapterError = 0; /* status already sent */
             return;
         case 2:
+            LCD_Status("Loading FPGA...");
             if (!load_xilinx_bitstream())
                 _isAdapterError = 1;
+            LCD_Status(_isAdapterError ? "FPGA CFG ERROR" : "FPGA INIT+DONE OK");
             extra = _cmd2_info;
             break;
         case 5:

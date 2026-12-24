@@ -98,10 +98,11 @@ Skrypt testowy: `tools/probe_own_usb.py`.
 ## 3. Własny stos `own_stack` (2026-12-19)
 
 - Źródła: `own_stack/fw/`, host: `own_stack/host/`, dokumentacja: `own_stack/README.md`.
-- Zbudowany firmware: 12 054 B, linkowany pod `0x20000000`.
+- Zbudowany firmware: 12 054 B pierwotnie (2026-12-19); **13 674 B (`0x356a`) po dodaniu sterownika LCD 20×4
+  (2026-12-24, patrz `docs/LCD.md`)**, linkowany pod `0x20000000`.
 - `.usb`: `own_stack/out/OWN_STACK.usb` (nagłówek `5a17c0de20261220`, klucz
-  XOR `12566024b2e12f0a`, SHA-256
-  `aceb94eef82af1ccf918b356c41304042b44edac6080a9eae45f71eccd8b3767`).
+  XOR `12566024b2e12f0a`, rozmiar 13 690 B, SHA-256 aktualnego buildu z LCD
+  `91aaae9037d19182e22e72d74ef5fd4bba93e00851330edb60fe4da499cd5132`).
 - Test na żywo (SP611S High-Speed): `loader.bin` → `OWN_STACK` → `cmd 7`,
   `cmd 0x0f` (512 B tabela tokenów), `cmd 0x0b/0x0c`, `cmd 5/0x06`,
   `cmd 2` + stock `GENERAL~.BIN` (`INIT=1 DONE=1`), `cmd 1` (odczyt/zapis

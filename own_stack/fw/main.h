@@ -20,6 +20,7 @@ extern "C" {
     void DisableTimer(AT91PS_TC pTC, AT91_REG tc_cmr);
     void LCD_Print(eLCD_LINE line, const char *str);
     void LCD_Init(void);
+    void LCD_Status(const char *str);
     void LEDS_BEEP_OnOff(BYTE led);
     void USB_ReceiveBuf_EP1RX_Parse(void);
     void usb_poll(void);

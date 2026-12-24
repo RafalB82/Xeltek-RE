@@ -11,7 +11,8 @@ firmware ładowany przez `loader.bin`). Materiały źródłowe: publiczny projek
 - `fw/` — własny firmware algorytmu dla AT91SAM9G20 (ARM926EJ-S), linkowany pod
   `0x20000000`, budowany `arm-none-eabi-gcc/g++` 14.2.1:
   - `startup.S` — wektory, `LowLevelInit`, kopiowanie wektorów do 0, MMU/cache,
-  - `main.cpp` — PLL/SDRAM/AIC/MMU, inherit stanu D14 z `loader.bin`,
+  - `main.cpp` — PLL/SDRAM/AIC/MMU, inherit stanu D14 z `loader.bin`, **sterownik LCD 20×4**
+    (HD44780 na `0x30040004` + PA16/PA17/PA18/PB25, napis startowy `Hacked by RafalB82` — patrz `../docs/LCD.md`),
   - `proto.cpp` — komendy protokołu + bit-bang XC2S50E,
   - `common.h`, `main.h`, `linker.ld`, `Makefile`,
   - `at91lib/` — skopiowane nagłówki/struktury AT91SAM9G20, PIO i sterownik
@@ -27,10 +28,12 @@ firmware ładowany przez `loader.bin`). Materiały źródłowe: publiczny projek
 - `host/test_own_fpga.py` — test na żywo zregenerowanego bitstreamu XC2S50E
   (`fpga/OWN_FPGA_XC2S50E.BIN`): `cmd 2` → `INIT=1 DONE=1` → test rejestrów
   `0x30000010..0x30000016` → przywrócenie stock `GENERAL~.BIN`.
+- `host/test_lcd_live.py` — test na żywo sterownika LCD (2026-12-24): upload nowego
+  `OWN_STACK` z LCD, `cmd 7`, `cmd 0x0f`, `cmd 2` (`GENERAL~.BIN` → `INIT+DONE`) i `cmd 1` read.
 - `out/` — zbudowane artefakty:
-  - `OWN_STACK.usb` — plik `.usb` (12070 B, SHA-256
-    `aceb94eef82af1ccf918b356c41304042b44edac6080a9eae45f71eccd8b3767`),
-  - `OWN_STACK.decrypted.bin` — obraz ARM (12054 B, 0x2f16),
+  - `OWN_STACK.usb` — plik `.usb` (13690 B, SHA-256
+    `91aaae9037d19182e22e72d74ef5fd4bba93e00851330edb60fe4da499cd5132`; wersja 2026-12-24 z LCD),
+  - `OWN_STACK.decrypted.bin` — obraz ARM (13674 B, 0x356a),
   - `OWN_STACK.padded_2fa00.bin` — obraz dopełniony zerami do `0x2fa00`,
   - `OWN_FPGA.BIN` — historyczna konwersja `sded5.mcs` (69900 B, XC2S50) +
     zero-pad do 78756 B (uwaga: **to nie jest poprawny bitstream XC2S50E** —

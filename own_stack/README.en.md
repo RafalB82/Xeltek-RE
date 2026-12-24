@@ -11,7 +11,8 @@ loaded through `loader.bin`). Source materials: public project `beketata/sded5-*
 - `fw/` — custom algorithm firmware for AT91SAM9G20 (ARM926EJ-S), linked at
   `0x20000000`, built with `arm-none-eabi-gcc/g++` 14.2.1:
   - `startup.S` — vectors, `LowLevelInit`, vector copy to 0, MMU/cache,
-  - `main.cpp` — PLL/SDRAM/AIC/MMU, inherits D14 state from `loader.bin`,
+  - `main.cpp` — PLL/SDRAM/AIC/MMU, inherits D14 state from `loader.bin`, **20×4 LCD driver**
+    (HD44780 at `0x30040004` + PA16/PA17/PA18/PB25, startup banner `Hacked by RafalB82` — see `../docs/en/LCD.md`),
   - `proto.cpp` — protocol commands + XC2S50E bit-bang,
   - `common.h`, `main.h`, `linker.ld`, `Makefile`,
   - `at91lib/` — copied AT91SAM9G20 headers/structures, PIO and ISP1581/1582
@@ -26,10 +27,12 @@ loaded through `loader.bin`). Source materials: public project `beketata/sded5-*
 - `host/test_own_fpga.py` — live test of the regenerated XC2S50E bitstream
   (`fpga/OWN_FPGA_XC2S50E.BIN`): `cmd 2` → `INIT=1 DONE=1` → test registers
   `0x30000010..0x30000016` → restore stock `GENERAL~.BIN`.
+- `host/test_lcd_live.py` — live test of the LCD driver (2026-12-24): upload of the new
+  `OWN_STACK` with LCD, `cmd 7`, `cmd 0x0f`, `cmd 2` (`GENERAL~.BIN` → `INIT+DONE`) and `cmd 1` read.
 - `out/` — built artifacts:
-  - `OWN_STACK.usb` — `.usb` file (12070 B, SHA-256
-    `aceb94eef82af1ccf918b356c41304042b44edac6080a9eae45f71eccd8b3767`),
-  - `OWN_STACK.decrypted.bin` — ARM image (12054 B, 0x2f16),
+  - `OWN_STACK.usb` — `.usb` file (13690 B, SHA-256
+    `91aaae9037d19182e22e72d74ef5fd4bba93e00851330edb60fe4da499cd5132`; 2026-12-24 build with LCD),
+  - `OWN_STACK.decrypted.bin` — ARM image (13674 B, 0x356a),
   - `OWN_STACK.padded_2fa00.bin` — image zero-padded to `0x2fa00`,
   - `OWN_FPGA.BIN` — historical conversion of `sded5.mcs` (69900 B, XC2S50) +
     zero padding to 78756 B (note: **this is not a valid XC2S50E bitstream** —
