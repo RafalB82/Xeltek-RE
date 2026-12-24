@@ -1,12 +1,12 @@
 # Analysis of the `Xeltek-6100N-Test.zip` diagnostic tool with respect to FPGA control on SP611S
 
-**Bilingual document: [English](ANALIZA_SP6K_TEST_FPGA.md) · [Polski](../ANALIZA_SP6K_TEST_FPGA.md)**
+**Bilingual document: [English](SP6K_TEST_FPGA_ANALYSIS.md) · [Polish](../ANALIZA_SP6K_TEST_FPGA.md)**
 
 > **Update (2026-12-24):** `Xeltek_test/` has since been supplied with **`sp601SST.usb`** (plus `sp600PST.usb` and
 > `PrgAdapterID.exe`) from Xeltek's public directory <https://www.xeltek.com/software/dxwritingtool/>. According to
 > the official `xsp611s.csv` list, **`sp601SST.usb`** (`06-SP601sTEST`, entry `##################66666666666TST`) is
 > the proper self-test for SP611S — and it **was subsequently run live on SP611S with positive results**
-> (`PinLogic`, `GND`, `PinDrv1–3` PASS + voltage measurements). See [ANALIZA_SP601SST_FPGA.md](ANALIZA_SP601SST_FPGA.md)
+> (`PinLogic`, `GND`, `PinDrv1–3` PASS + voltage measurements). See [SP601SST_FPGA_ANALYSIS.md](SP601SST_FPGA_ANALYSIS.md)
 > for its full analysis and live results. This document covers the **static** analysis of the 144-pin `sp6k__st.usb`.
 
 Analysis date: 2026-12-24. **Static** analysis (ARM image decryption + Capstone/objdump disassembly + cross-reference
@@ -241,7 +241,7 @@ This is not a pure "FPGA register test" — it drives the whole power/analog and
    - `0x20008C78` init zeroes the chains and strobes `0x30040002`.
 3. **CF (CompactFlash) port:** `0x10080000` (`+0`, `+2`, `+4`, status at `+6` — bit masks `0xF800`, expected values like
    `0x5800`/`0x5000`; on bit `0x10` error prints `Cf CARD ERROR!`). This explains the previously uncharacterized `0x10080000`
-   in `docs/ANALIZA.md` §8.2 — in these self-test images it is the **CF card interface**, not the FPGA pin-driver port.
+   in `docs/en/ANALYSIS.md` §8.2 — in these self-test images it is the **CF card interface**, not the FPGA pin-driver port.
 4. **USART1 (`0xFFFB4000`)** — configured serial port (debug/service session, `0x20003040`), not FPGA.
 5. **FRAM I²C on PA20/PA23** — `TEST FRAM` toggles those PIOA pins.
 
@@ -279,7 +279,7 @@ Uploading and jumping to `sp6k__st` is therefore **not** an inert "firmware read
    - **`TEST PinDrv1/2` change rail DAC codes and `cmd 1` changes V4** — avoid on unverified pin/matrix combinations.
 3. **Recommendation:**
    - For the factory self-test on **SP611S**, use **`sp601SST.usb`** (entry `##################66666666666TST` = `06-SP601sTEST`,
-     48 pins, `general~`) — see [ANALIZA_SP601SST_FPGA.md](ANALIZA_SP601SST_FPGA.md), where live execution on SP611S passed.
+     48 pins, `general~`) — see [SP601SST_FPGA_ANALYSIS.md](SP601SST_FPGA_ANALYSIS.md), where live execution on SP611S passed.
    - `sp6k__st.usb` is best treated here as a reference for the XC2S50E bitstream loader and `0x30000000/2` pin-driver helpers.
 
 ## 8. Host USB sequence skeleton (reference — not executed for `sp6k__st`)

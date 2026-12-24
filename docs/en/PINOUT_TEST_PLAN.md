@@ -1,6 +1,6 @@
 # Live test plan — 48-pin socket pinout of the SP611S/610P
 
-**Bilingual document: [English](PLAN_TESTU_PINOUTU.md) · [Polski](../PLAN_TESTU_PINOUTU.md)**
+**Bilingual document: [English](PINOUT_TEST_PLAN.md) · [Polish](../PLAN_TESTU_PINOUTU.md)**
 
 Status: **COMPLETED (2026-12-23)** — plan saved 2026-12-19; results at the end
 and in `../../own_stack/fpga/pinout/README.en.md`.

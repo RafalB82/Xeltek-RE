@@ -1,6 +1,6 @@
 # SUPERPRO 610P / 611S — analiza wydania `nsp61x_2026-01-29`
 
-**Dokument dwujęzyczny: [Polski](ANALIZA.md) · [English](en/ANALIZA.md)**
+**Dokument dwujęzyczny: [Polski](ANALIZA.md) · [English](en/ANALYSIS.md)**
 
 Źródło: `nsp61x_2026-01-29/` (rozpakowane `nsp61x.zip`, build 2026-01-29).
 Analiza statyczna: Ghidra 12.1.4 (MCP `rea`) + skrypty w `tools/`.

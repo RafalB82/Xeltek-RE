@@ -1,6 +1,6 @@
 # Plan testu na żywo — pinout 48-pin socketu SP611S/610P
 
-**Dokument dwujęzyczny: [Polski](PLAN_TESTU_PINOUTU.md) · [English](en/PLAN_TESTU_PINOUTU.md)**
+**Dokument dwujęzyczny: [Polski](PLAN_TESTU_PINOUTU.md) · [English](en/PINOUT_TEST_PLAN.md)**
 
 Stan: **ZREALIZOWANY (2026-12-23)** — plan zapisany 2026-12-19, wyniki na końcu
 dokumentu i w `../own_stack/fpga/pinout/README.md`.

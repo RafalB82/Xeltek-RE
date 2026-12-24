@@ -1,6 +1,6 @@
 # Analiza narzędzia diagnostycznego `Xeltek-6100N-Test.zip` pod kątem sterowania FPGA w SP611S
 
-**Dokument dwujęzyczny: [Polski](ANALIZA_SP6K_TEST_FPGA.md) · [English](en/ANALIZA_SP6K_TEST_FPGA.md)**
+**Dokument dwujęzyczny: [Polski](ANALIZA_SP6K_TEST_FPGA.md) · [English](en/SP6K_TEST_FPGA_ANALYSIS.md)**
 
 > **Aktualizacja (2026-12-24):** Do `Xeltek_test/` dostarczono już **`sp601SST.usb`** (oraz `sp600PST.usb` i
 > `PrgAdapterID.exe`) z publicznego katalogu Xelteka <https://www.xeltek.com/software/dxwritingtool/>. Zgodnie z oficjalną

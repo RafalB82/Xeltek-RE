@@ -1,6 +1,6 @@
 # Analysis of `sp601SST.usb` (and other `Xeltek_test/` files) — FPGA control and calibration on SP611S
 
-**Bilingual document: [English](ANALIZA_SP601SST_FPGA.md) · [Polski](../ANALIZA_SP601SST_FPGA.md)**
+**Bilingual document: [English](SP601SST_FPGA_ANALYSIS.md) · [Polish](../ANALIZA_SP601SST_FPGA.md)**
 
 Date: 2026-12-24. Static analysis (`.usb` decryption + ARM disassembly + `SP6100.EXE`, `device.wrz`/`mic.wls`,
 `xsp611s.csv`) **and live tests on a real SP611S board** (results in section 6: `PinLogic`, `GND`, `PinDrv1–3` and

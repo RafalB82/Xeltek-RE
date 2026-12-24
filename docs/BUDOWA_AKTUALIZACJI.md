@@ -1,6 +1,6 @@
 # Budowa algorytmu `.usb` i kompletnej aktualizacji
 
-**Dokument dwujęzyczny: [Polski](BUDOWA_AKTUALIZACJI.md) · [English](en/BUDOWA_AKTUALIZACJI.md)**
+**Dokument dwujęzyczny: [Polski](BUDOWA_AKTUALIZACJI.md) · [English](en/BUILDING_UPDATE.md)**
 
 Stan: 2026-12-19. Dokument opisuje, z czego składa się firmware algorytmu
 ładowany do programatora Xeltek SUPERPRO 610P/611S oraz co trzeba przygotować,
