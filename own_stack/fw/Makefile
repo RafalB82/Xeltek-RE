@@ -18,7 +18,7 @@ COMMONFLAGS := -mcpu=arm926ej-s -marm -mno-thumb-interwork -O2 -g \
 CXXFLAGS := $(COMMONFLAGS) -std=gnu++11
 ASFLAGS  := -mcpu=arm926ej-s -marm
 
-SRCS_CPP := main.cpp proto.cpp \
+SRCS_CPP := main.cpp proto.cpp axelf_data.cpp \
             at91lib/peripherals/pio/pio.cpp \
             at91lib/peripherals/usb/chap_9.cpp \
             at91lib/peripherals/usb/reqcode.cpp \

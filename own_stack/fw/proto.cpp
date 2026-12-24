@@ -9,6 +9,7 @@
 #include "kernel.h"
 #include "D14.h"
 #include "usb_init.h"
+#include "melody_data.h"
 
 PROG_STRUC _chipInSocket;
 static BYTE _param_readback[0x400];
@@ -380,6 +381,22 @@ extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
             } else if (bsub == 1) {
                 LEDS_BEEP_OnOff((BYTE)(a1 & 0xFFu));
                 LCD_Status("LED state set");
+            }
+            break;
+        }
+        case 50: { /* 0x32 embedded Axel F melody player (no EP2 data, status on EP1 IN) */
+            BYTE msub = _cmd_buf[2];
+            unsigned a1 = ((unsigned)_cmd_buf[7] << 24) | ((unsigned)_cmd_buf[6] << 16) |
+                          ((unsigned)_cmd_buf[5] << 8) | (unsigned)_cmd_buf[4];
+            unsigned a2 = ((unsigned)_cmd_buf[11] << 24) | ((unsigned)_cmd_buf[10] << 16) |
+                          ((unsigned)_cmd_buf[9] << 8) | (unsigned)_cmd_buf[8];
+            if (msub == 0) {
+                LCD_Status("Axel F: playing...");
+                unsigned next_idx = PlayAxelFSegment(a1, a2);
+                LCD_Status(next_idx >= kMelodyDataCount ? "Axel F: OK" : "Axel F: part OK");
+                extra = (next_idx >= kMelodyDataCount) ? (WORD)0xFFFF : (WORD)next_idx;
+            } else if (msub == 1) {
+                extra = (WORD)kMelodyDataCount;
             }
             break;
         }

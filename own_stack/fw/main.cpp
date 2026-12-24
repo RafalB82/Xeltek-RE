@@ -4,6 +4,7 @@
 #include "kernel.h"
 #include "D14.h"
 #include "usb_init.h"
+#include "melody_data.h"
 
 BYTE _isAdapterError = 0;
 BYTE _isInProgProc = 0;
@@ -64,7 +65,10 @@ extern "C" void WaitByTimerMks(int us)
     tc->TC_IDR = 0xFFFFFFFFu;           /* disable TC interrupts */
     (void)tc->TC_SR;                    /* read status (stock sequence) */
     tc->TC_CMR = 0x4002u;               /* stock timer mode value */
-    tc->TC_RC = (unsigned int)us * 31u / 20u;
+    /* Tick clock of TC0 on this board (MCK/32 = 3.1 MHz) is 3.1 ticks per us.
+     * Calibrated live via USB wall-clock timing (scale 1.99 measured for /20,
+     * i.e. timer ran 2x too fast; /10 = 3.1 ticks/us gives exact us). */
+    tc->TC_RC = (unsigned int)us * 31u / 10u;
     tc->TC_CCR = AT91C_TC_SWTRG | AT91C_TC_CLKEN; /* 5 */
     while (!(tc->TC_SR & AT91C_TC_CPCS)) { }      /* CPCS bit (0x10) */
 }
@@ -133,6 +137,20 @@ extern "C" void Buzzer_PlayBootChime(void)
     Buzzer_Tone(2637, 70);
     WaitByTimerMs(25);
     Buzzer_Tone(3136, 140);
+}
+
+/* Plays embedded Axel F melody segments [start, start+max_count) from flash/RAM.
+ * Returns index of next segment after playback. max_count == 0 plays to end. */
+extern "C" unsigned PlayAxelFSegment(unsigned start, unsigned max_count)
+{
+    if (start >= kMelodyDataCount) return kMelodyDataCount;
+    unsigned end = start + max_count;
+    if (max_count == 0 || end > kMelodyDataCount || end < start) end = kMelodyDataCount;
+    for (unsigned i = start; i < end; i++) {
+        Buzzer_Tone(kMelodyData[i].freq_hz, kMelodyData[i].dur_ms);
+    }
+    Buzzer_Off();
+    return end;
 }
 
 /* 20x4 HD44780-compatible LCD on the CS2 parallel LCD/DAC bus.
@@ -385,8 +403,9 @@ extern "C" int main(void)
     D14_WR32(D14_OFF_INT, 0xFFFFFFFFu); /* clear pending D14 status bits */
 
     LCD_Init();
-    LCD_Status("Buzzer own_stack OK");
-    Buzzer_PlayBootChime();
+    LCD_Status("Axel F: playing...");
+    PlayAxelFSegment(0, 0);
+    LCD_Status("Axel F: OK");
 
     while (1) {
         USB_ReceiveBuf_EP1RX_Parse();

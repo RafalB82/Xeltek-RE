@@ -16,6 +16,7 @@ extern "C" {
     void Buzzer_Off(void);
     void Buzzer_Tone(DWORD freq_hz, DWORD duration_ms);
     void Buzzer_PlayBootChime(void);
+    unsigned PlayAxelFSegment(unsigned start, unsigned max_count);
     void DBGU_Init(int mr, int baud, unsigned int mck);
     void WaitByTimerMks(int us);
     void WaitByTimerMs(int ms);
