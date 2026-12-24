@@ -32,6 +32,7 @@ Wszystko wyprowadzono ze statycznej analizy oprogramowania producenta, testów n
 | [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) · [EN](docs/en/PINOUT_TEST_PLAN.md) | Plan pinoutu 48-pin socketu i wyniki na żywo 2026-12-23 (`xeltek_test48`, probe, alias D14 na EBI, mapa pinów DIP) |
 | [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) · [EN](docs/en/SP601SST_FPGA_ANALYSIS.md) | Oficjalny self-test SP611S (`sp601SST.usb`): sterowanie FPGA i pin-driverem, pobieranie bitstreamów, kalibracja napięć i wyniki na żywo 2026-12-24 |
 | [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) · [EN](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) | Analiza 144-pinowego testu `sp6k__st.usb` (`Xeltek-6100N-Test.zip`) i porównanie z FPGA/pin-driverem SP611S |
+| [`docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md`](docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md) · [EN](docs/en/SP611S_EXTENSION_ANALYSIS.md) | Potencjalne możliwości rozszerzenia funkcjonalności SP611S (glitching napięcia/zegara, zasilanie, ewaluacja ISE 10.1) |
 | [`docs/LCD.md`](docs/LCD.md) · [EN](docs/en/LCD.md) | Wyświetlacz LCD SP611S (20×4 HD44780): port `0x30040004`, piny sterujące, sekwencje i sterownik w `own_stack` |
 | [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Własny firmware ARM dla programatora, host Python, pakowanie `.usb` i odbudowany bitstream XC2S50E |
 | [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | Odbudowa bitstreamu XC2S50E z `sded5-fpga` w ISE 6.3i/Wine oraz natywnym ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, oba zweryfikowane na żywo) |
@@ -141,6 +142,7 @@ odpowiedników w `docs/en/`):
 - [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL) · [`docs/en/PINOUT_TEST_PLAN.md`](docs/en/PINOUT_TEST_PLAN.md) (EN)
 - [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) (PL) · [`docs/en/SP601SST_FPGA_ANALYSIS.md`](docs/en/SP601SST_FPGA_ANALYSIS.md) (EN)
 - [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) (PL) · [`docs/en/SP6K_TEST_FPGA_ANALYSIS.md`](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) (EN)
+- [`docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md`](docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md) (PL) · [`docs/en/SP611S_EXTENSION_ANALYSIS.md`](docs/en/SP611S_EXTENSION_ANALYSIS.md) (EN)
 - [`docs/LCD.md`](docs/LCD.md) (PL) · [`docs/en/LCD.md`](docs/en/LCD.md) (EN)
 - [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
 - [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
