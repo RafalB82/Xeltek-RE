@@ -1,0 +1,82 @@
+{
+  "source": "2572.mid",
+  "format": 0,
+  "tracks": 1,
+  "division_tpq": 384,
+  "initial_tempo_us_per_quarter": 454545,
+  "initial_bpm": 132.0,
+  "selected_channel": 5,
+  "source_notes": 138,
+  "melody_segments": 46,
+  "tone_segments": 23,
+  "rest_segments": 23,
+  "total_duration_ms": 7113,
+  "freq_hz_min": 220,
+  "freq_hz_max": 587,
+  "first_16_segs": [
+    [
+      294,
+      386
+    ],
+    [
+      0,
+      68
+    ],
+    [
+      349,
+      290
+    ],
+    [
+      0,
+      51
+    ],
+    [
+      294,
+      193
+    ],
+    [
+      0,
+      34
+    ],
+    [
+      294,
+      97
+    ],
+    [
+      0,
+      17
+    ],
+    [
+      392,
+      193
+    ],
+    [
+      0,
+      34
+    ],
+    [
+      294,
+      193
+    ],
+    [
+      0,
+      34
+    ],
+    [
+      262,
+      193
+    ],
+    [
+      0,
+      34
+    ],
+    [
+      294,
+      386
+    ],
+    [
+      0,
+      68
+    ]
+  ]
+}

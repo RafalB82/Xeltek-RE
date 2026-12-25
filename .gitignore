@@ -11,6 +11,11 @@ out/sp6k_test/
 out/sp601s_test/
 live/resource180.bin
 
+# Local programmer dumps of board memory and board photos (not redistributed)
+sp611s_dump/
+/*.HEIC
+/*.heic
+
 # Vendor diagnostic tools / self-test packages (publicly downloadable from
 # https://www.xeltek.com/software/dxwritingtool/ and Xeltek service packages)
 Xeltek_test/

@@ -9,6 +9,7 @@
 #include "kernel.h"
 #include "D14.h"
 #include "usb_init.h"
+#include "melody_data.h"
 
 PROG_STRUC _chipInSocket;
 static BYTE _param_readback[0x400];
@@ -353,6 +354,52 @@ extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
         case 15:
             send_feature_names();
             break;
+        case 49: { /* 0x31 buzzer / LED control for custom programs */
+            BYTE bsub = _cmd_buf[2];
+            DWORD a1 = ((DWORD)_cmd_buf[7] << 24) | ((DWORD)_cmd_buf[6] << 16) |
+                       ((DWORD)_cmd_buf[5] << 8) | (DWORD)_cmd_buf[4];
+            DWORD a2 = ((DWORD)_cmd_buf[11] << 24) | ((DWORD)_cmd_buf[10] << 16) |
+                       ((DWORD)_cmd_buf[9] << 8) | (DWORD)_cmd_buf[8];
+            if (bsub == 0) {
+                Buzzer_Tone(a1, a2);  /* a1 = freq_hz (0 = rest), a2 = duration_ms */
+                char msg[20];
+                DWORD f = a1;
+                int p = 0;
+                msg[p++] = 'T';
+                msg[p++] = ':';
+                if (f == 0) {
+                    msg[p++] = '0';
+                } else {
+                    char tmp[10];
+                    int t = 0;
+                    while (f > 0 && t < 10) { tmp[t++] = (char)('0' + (f % 10u)); f /= 10u; }
+                    while (t > 0) msg[p++] = tmp[--t];
+                }
+                msg[p++] = 'H'; msg[p++] = 'z';
+                msg[p] = 0;
+                LCD_Status(msg);
+            } else if (bsub == 1) {
+                LEDS_BEEP_OnOff((BYTE)(a1 & 0xFFu));
+                LCD_Status("LED state set");
+            }
+            break;
+        }
+        case 50: { /* 0x32 embedded Axel F melody player (no EP2 data, status on EP1 IN) */
+            BYTE msub = _cmd_buf[2];
+            unsigned a1 = ((unsigned)_cmd_buf[7] << 24) | ((unsigned)_cmd_buf[6] << 16) |
+                          ((unsigned)_cmd_buf[5] << 8) | (unsigned)_cmd_buf[4];
+            unsigned a2 = ((unsigned)_cmd_buf[11] << 24) | ((unsigned)_cmd_buf[10] << 16) |
+                          ((unsigned)_cmd_buf[9] << 8) | (unsigned)_cmd_buf[8];
+            if (msub == 0) {
+                LCD_Status("Axel F: playing...");
+                unsigned next_idx = PlayAxelFSegment(a1, a2);
+                LCD_Status(next_idx >= kMelodyDataCount ? "Axel F: OK" : "Axel F: part OK");
+                extra = (next_idx >= kMelodyDataCount) ? (WORD)0xFFFF : (WORD)next_idx;
+            } else if (msub == 1) {
+                extra = (WORD)kMelodyDataCount;
+            }
+            break;
+        }
         case 18:
             break;
         case 79:

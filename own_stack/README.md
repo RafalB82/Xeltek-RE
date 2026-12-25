@@ -13,7 +13,9 @@ firmware ładowany przez `loader.bin`). Materiały źródłowe: publiczny projek
   - `startup.S` — wektory, `LowLevelInit`, kopiowanie wektorów do 0, MMU/cache,
   - `main.cpp` — PLL/SDRAM/AIC/MMU, inherit stanu D14 z `loader.bin`, **sterownik LCD 20×4**
     (HD44780 na `0x30040004` + PA16/PA17/PA18/PB25, napis startowy `Hacked by RafalB82` — patrz `../docs/LCD.md`),
-  - `proto.cpp` — komendy protokołu + bit-bang XC2S50E,
+  - `proto.cpp` — komendy protokołu + bit-bang XC2S50E + własne komendy brzęczyka/melodii `0x31` i `0x32`,
+  - `axelf_data.cpp`, `melody_data.h` — wygenerowana przez `../tools/midi_to_c.py` tablica melodi
+    (`MelodySeg {freq_hz, dur_ms}`) odtwarzana przy starcie i przez USB (`../docs/BUZZER_DZWIEK_I_MIDI.md`),
   - `common.h`, `main.h`, `linker.ld`, `Makefile`,
   - `at91lib/` — skopiowane nagłówki/struktury AT91SAM9G20, PIO i sterownik
     ISP1581/1582 z `sded5-algo` (tylko nagłówki/struktury + PIO; własna pętla
@@ -106,7 +108,13 @@ ssh usb-gateway 'cd /tmp/sp611probe/own_stack && sudo env \
     `0x30000000..0x300000FF`), 2 = odczyt słowa (wynik w bajtach 2..3 statusu),
     14/15 = power-on/off no-op, 0 = test (status 3),
   - `0x08`, `0x12`, `0x4f`, `0x88` — bez efektów sprzętowych (status 3);
-    świadomie nie ruszamy DAC/zasilania gniazda.
+    świadomie nie ruszamy DAC/zasilania gniazda,
+  - `0x31` (własna) — `<HBBII`: subcmd 0 gra ton `Buzzer_Tone(a1=freq_hz, a2=dur_ms)` na bicie
+    `0x08` rejestru `0x30040000` (fala prostokątna 50%, `freq_hz=0` = pauza) i zwraca status `03`
+    po zakończeniu bez danych EP2 (LCD linia 3 `T:<freq>Hz`); subcmd 1 zapisuje bajt LED,
+  - `0x32` (własna) — odtwarza wbudowaną melodię (`MelodySeg` z MIDI): subcmd 0 gra segmenty
+    `[a1, a1+a2)` (`a2=0` = do końca) i w `extra` statusu zwraca następny indeks lub `0xFFFF`
+    po końcu; subcmd 1 zwraca liczbę segmentów w `extra`. Szczegóły: `../docs/BUZZER_DZWIEK_I_MIDI.md`.
 
 ## Wynik testu na żywo (2026-12-19, SP611S, High-Speed)
 
