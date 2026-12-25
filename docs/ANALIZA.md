@@ -431,6 +431,18 @@ płytki.
   rejestry adresowe za CPLD-dekoderem z napisem XELTEK). Publiczny projekt
   `sded5-fpga` pokazuje, że można wgrać własny bitstream XC2S50E i użyć
   własnych rejestrów (`0x30000010..0x30000016`).
+- **`0x30040000`–`0x30040008+` i `0x30080000`–`0x30080004`** — okno rejestrów logiki płyty
+  CPU (`AE81`): LED/brzęczyk/flagi (`0x30040000`), rejestr trybu/sesji (`0x30040002`),
+  szyna LCD/DAC (`0x30040004`, `0x30040008+2*ch`), a pod `0x30080000`–`04` bank
+  przełączników zasilania. Okna te są dekodowane przez logikę płyty MPU, odrębnie od
+  rejestrów kanałów XC2S50E pod `0x30000000/2`. Dodatkowo okno `0x10080000`–`06` obsługuje
+  port karty CompactFlash (`ANALIZA_SP6K_TEST_FPGA.md`), a okno `0x10080002/4` w algorytmach
+  służy też strumieniowaniu danych.
+- **Układy `AE81` (`U13`) i `AE801` (`U14`) oraz FRAM `MB85RC16` (`U9`):** pełna mapa płyty
+  `SP6K MPU BOARD`, weryfikacja flasha SPI zewnętrznym programatorem T48 (zgodność 100%
+  + 128 B OTP Security Register), wyjaśnienie zawartości FRAM oraz zdekompilowany
+  protokół kryptograficznego ID `AE801` (`cmd 5`/`0x0a`/`0x14`/`6`, GPIO PB20–PB25/PC3,
+  rejestry `0x30040002/4`) i jego rozdział od bitstreamu XC2S50E: **[`SPI_FLASH_FRAM_AE801_PL.md`](SPI_FLASH_FRAM_AE801_PL.md)**.
 
 ### 8.3 Model wykonania firmware
 - Firmware jest **bare-metal**: wektory + inicjalizacja PLL/PMC, SDRAMC, MMU,
@@ -495,7 +507,9 @@ dokładnie dla `nsp61x`/SP611S):
   (2017): <https://habr.com/ru/articles/320870>,
   tłumaczenie EN: <https://sudonull.com/post/73839-XELTEK-adapter-cloning-protection-mechanism>
   — demontaż 6100, AT91SAM9G20, ISP1582, XC2S50E, AE801, boot chain,
-  protokół AE801/RSA, `loader.bin` pod `0x20020000`.
+  protokół AE801/RSA, `loader.bin` pod `0x20020000`. Pełna implementacja tego
+  protokołu zdekompilowana w rezydencie SP611S (z pinami GPIO i komendami USB):
+  patrz `SPI_FLASH_FRAM_AE801_PL.md`.
 - Habr / `beketata`, **„Создание программного модуля для программатора XELTEK
   SuperPro 6100”** (2018): <https://habr.com/ru/articles/430634>,
   EN: <https://sudonull.com/post/8042-Creating-a-software-module-for-the-programmer-XELTEK-SuperPro-6100>
