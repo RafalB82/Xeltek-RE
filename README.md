@@ -32,6 +32,7 @@ tests on the programmer, and the public `beketata/sded5-*` project.
 | [`docs/en/PINOUT_TEST_PLAN.md`](docs/en/PINOUT_TEST_PLAN.md) · [PL](docs/PLAN_TESTU_PINOUTU.md) | 48-pin socket pinout plan and 2026-12-23 live results (`xeltek_test48`, probe, D14 bus aliasing, DIP pin map) |
 | [`docs/en/SP601SST_FPGA_ANALYSIS.md`](docs/en/SP601SST_FPGA_ANALYSIS.md) · [PL](docs/ANALIZA_SP601SST_FPGA.md) | Official SP611S self-test (`sp601SST.usb`): FPGA/pin-driver control, bitstream fetch, voltage calibration and 2026-12-24 live results |
 | [`docs/en/SP6K_TEST_FPGA_ANALYSIS.md`](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) · [PL](docs/ANALIZA_SP6K_TEST_FPGA.md) | Analysis of the 144-pin `sp6k__st.usb` test (`Xeltek-6100N-Test.zip`) and comparison with SP611S FPGA/pin-driver |
+| [`docs/en/HARDWARE_BOARDS_PHOTO_GUIDE.md`](docs/en/HARDWARE_BOARDS_PHOTO_GUIDE.md) · [PL](docs/SPRZET_PLYTY_FOTOGRAFIE.md) | **32 full-resolution photos** of all four SP611S boards (top/bottom/details), indexed with IC markings, connectors and inter-board wiring |
 | [`docs/en/SP611S_EXTENSION_ANALYSIS.md`](docs/en/SP611S_EXTENSION_ANALYSIS.md) · [PL](docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md) | Potential SP611S functionality extensions (voltage/clock glitching, power control, ISE 10.1 evaluation results) |
 | [`docs/en/LCD.md`](docs/en/LCD.md) · [PL](docs/LCD.md) | SP611S LCD (20×4 HD44780): data port `0x30040004`, control pins, HD44780 sequences and `own_stack` LCD driver |
 | [`docs/en/BUZZER_SOUND_AND_MIDI.md`](docs/en/BUZZER_SOUND_AND_MIDI.md) · [PL](docs/BUZZER_DZWIEK_I_MIDI.md) | Piezo buzzer sound analysis (`0x30040000` bit `0x08`), TC0 timing calibration (`31/10` vs stock `31/20`), `own_stack` tone/melody commands `0x31`/`0x32` and `tools/midi_to_c.py` converter with Axel F case study |
@@ -142,6 +143,7 @@ English filenames; Polish files live in `docs/` with Polish filenames):
 - [`docs/en/PINOUT_TEST_PLAN.md`](docs/en/PINOUT_TEST_PLAN.md) (EN) · [`docs/PLAN_TESTU_PINOUTU.md`](docs/PLAN_TESTU_PINOUTU.md) (PL)
 - [`docs/en/SP601SST_FPGA_ANALYSIS.md`](docs/en/SP601SST_FPGA_ANALYSIS.md) (EN) · [`docs/ANALIZA_SP601SST_FPGA.md`](docs/ANALIZA_SP601SST_FPGA.md) (PL)
 - [`docs/en/SP6K_TEST_FPGA_ANALYSIS.md`](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) (EN) · [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) (PL)
+- [`docs/en/HARDWARE_BOARDS_PHOTO_GUIDE.md`](docs/en/HARDWARE_BOARDS_PHOTO_GUIDE.md) (EN) · [`docs/SPRZET_PLYTY_FOTOGRAFIE.md`](docs/SPRZET_PLYTY_FOTOGRAFIE.md) (PL)
 - [`docs/en/SP611S_EXTENSION_ANALYSIS.md`](docs/en/SP611S_EXTENSION_ANALYSIS.md) (EN) · [`docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md`](docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md) (PL)
 - [`docs/en/LCD.md`](docs/en/LCD.md) (EN) · [`docs/LCD.md`](docs/LCD.md) (PL)
 - [`docs/en/BUZZER_SOUND_AND_MIDI.md`](docs/en/BUZZER_SOUND_AND_MIDI.md) (EN) · [`docs/BUZZER_DZWIEK_I_MIDI.md`](docs/BUZZER_DZWIEK_I_MIDI.md) (PL)
