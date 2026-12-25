@@ -34,6 +34,7 @@ Wszystko wyprowadzono ze statycznej analizy oprogramowania producenta, testów n
 | [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) · [EN](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) | Analiza 144-pinowego testu `sp6k__st.usb` (`Xeltek-6100N-Test.zip`) i porównanie z FPGA/pin-driverem SP611S |
 | [`docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md`](docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md) · [EN](docs/en/SP611S_EXTENSION_ANALYSIS.md) | Potencjalne możliwości rozszerzenia funkcjonalności SP611S (glitching napięcia/zegara, zasilanie, ewaluacja ISE 10.1) |
 | [`docs/LCD.md`](docs/LCD.md) · [EN](docs/en/LCD.md) | Wyświetlacz LCD SP611S (20×4 HD44780): port `0x30040004`, piny sterujące, sekwencje i sterownik w `own_stack` |
+| [`docs/BUZZER_DZWIEK_I_MIDI.md`](docs/BUZZER_DZWIEK_I_MIDI.md) · [EN](docs/en/BUZZER_SOUND_AND_MIDI.md) | Analiza dźwięku brzęczyka piezo (`0x30040000` bit `0x08`), kalibracja timera TC0 (`31/10` zamiast stockowego `31/20`), komendy tonu/melodii `0x31`/`0x32` w `own_stack` i konwerter `tools/midi_to_c.py` z przypadkiem Axel F |
 | [`own_stack/`](own_stack/README.md) · [EN](own_stack/README.en.md) | Własny firmware ARM dla programatora, host Python, pakowanie `.usb` i odbudowany bitstream XC2S50E |
 | [`own_stack/fpga/`](own_stack/fpga/README.md) · [EN](own_stack/fpga/README.en.md) | Odbudowa bitstreamu XC2S50E z `sded5-fpga` w ISE 6.3i/Wine oraz natywnym ISE 10.1 (`OWN_FPGA_XC2S50E*.BIN`, oba zweryfikowane na żywo) |
 | [`own_stack/fpga/pinout/`](own_stack/fpga/pinout/README.md) · [EN](own_stack/fpga/pinout/README.en.md) | Bitstreamy test/probe 48 linii gniazda, lista 48 balli SP611S, pełna mapa DIP-48 i opis aliasowania D14/USB na EBI |
@@ -144,6 +145,7 @@ odpowiedników w `docs/en/`):
 - [`docs/ANALIZA_SP6K_TEST_FPGA.md`](docs/ANALIZA_SP6K_TEST_FPGA.md) (PL) · [`docs/en/SP6K_TEST_FPGA_ANALYSIS.md`](docs/en/SP6K_TEST_FPGA_ANALYSIS.md) (EN)
 - [`docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md`](docs/MOZLIWOSCI_ROZSZERZENIA_SP611S.md) (PL) · [`docs/en/SP611S_EXTENSION_ANALYSIS.md`](docs/en/SP611S_EXTENSION_ANALYSIS.md) (EN)
 - [`docs/LCD.md`](docs/LCD.md) (PL) · [`docs/en/LCD.md`](docs/en/LCD.md) (EN)
+- [`docs/BUZZER_DZWIEK_I_MIDI.md`](docs/BUZZER_DZWIEK_I_MIDI.md) (PL) · [`docs/en/BUZZER_SOUND_AND_MIDI.md`](docs/en/BUZZER_SOUND_AND_MIDI.md) (EN)
 - [`own_stack/README.md`](own_stack/README.md) (PL) · [`own_stack/README.en.md`](own_stack/README.en.md) (EN)
 - [`own_stack/fpga/README.md`](own_stack/fpga/README.md) (PL) · [`own_stack/fpga/README.en.md`](own_stack/fpga/README.en.md) (EN)
 - [`own_stack/fpga/pinout/README.md`](own_stack/fpga/pinout/README.md) (PL) · [`own_stack/fpga/pinout/README.en.md`](own_stack/fpga/pinout/README.en.md) (EN)

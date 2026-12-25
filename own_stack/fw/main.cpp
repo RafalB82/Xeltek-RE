@@ -54,8 +54,11 @@ void DBGU_Init(int mr, int baud, unsigned int mck)
     AT91C_BASE_DBGU->DBGU_CR = 80;
 }
 
-/* Hardware microsecond delay on Timer Counter 0 (TC0, 0xFFFA0000), ported
- * 1:1 from SP611S resident firmware 0x20001bc0 (TC_CMR=0x4002, RC=(31*us)/20). */
+/* Hardware microsecond delay on Timer Counter 0 (TC0, 0xFFFA0000), based on
+ * SP611S resident firmware WaitByTimerMks @ VA 0x20000B40 (flash offset 0x1BC0).
+ * Stock sequence uses TC_CMR=0x4002 (TCCLKS=2 = MCK/32) and TC_RC=(us*31)/20,
+ * which assumes 1.55 timer ticks/us. On this SP611S board TC0 actually clocks at
+ * ~3.1 MHz (MCK ~99.2 MHz), verified by live USB wall-clock timing. */
 extern "C" void WaitByTimerMks(int us)
 {
     if (us <= 0) return;

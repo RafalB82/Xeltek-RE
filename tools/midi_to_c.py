@@ -5,15 +5,23 @@ dla sterownika piezo-buzzerka Xeltek SP611S (own_stack).
 Obsluguje:
 - wiele sciezek (SMF 0/1) i wiele kanalow w jednej sciezce (interleaving formatu 0),
 - globalna mape tempa z meta-eventow 0xFF 0x51 (takze zmiany tempa w trakcie utworu),
-- note on / note off (takze velocity 0 i running status),
-- wybor kanalu melodycznego (--channel N, indeks 0..15) lub automatyczny wybor
-  linii przewodniej (--auto-lead): pomija kanal perkusyjny GM 9 (indeks 9) i wybiera
-  kanal z najwieksza liczba nut w rejestrze melodycznym (pitch 45..90), karajac dublowane kanaly echa,
-- czyszczenie nut dla pojedynczej fali prostokatnej buzzera:
-  - przenikanie nut (overlap) jest ucinane, miedzy sasiadujacymi nutami zostawiana jest
-    minimalna pauza artukulacyjna (--articulation-ms), zeby powtarzajace sie wysokosci dzwieczaly osobno,
-  - przerwy miedzy nutami sa zapisywane jawnie jako wpisy freq_hz = 0 (cisza),
-  - krotkie szumy ponizej --min-note-ms sa wycinane lub scalane.
+- note on / note off (takze velocity 0 i running status), pomija SysEx i pozostale meta-eventy,
+- wybor kanalu melodycznego (--channel N, indeks kanalu 0..15) lub automatyczny wybor
+  linii przewodniej (domyslny gdy nie podano --channel, lub jawnie --auto-lead):
+  pomija kanal perkusyjny GM o indeksie 9 (MIDI ch 10) i punktuje liczbe nut w rejestrze
+  melodycznym (pitch 45..90) oraz mediane wysokosci.
+
+Monofoniczna redukcja dla pojedynczego buzzera (fala prostokatna, 1 ton naraz) — metoda onset-slot:
+- slot rytmiczny nuty to odleglosc miedzy jej atakiem a atakiem kolejnej nuty (next_onset - onset),
+- z kazdego slotu gra sie gate_ratio (domyslnie 0.85) na ton i zostawia reszte jako pauze
+  artukulacyjna, dzieki czemu powtarzajace sie wysokosci dzwieczaja osobno, a krotkie gate'y
+  syntezatora (np. 45%) nie rozcinaja melodi na staccato,
+- akordy (nuty o atakach < 8 ms od siebie) sa redukowane do najwyzszej nuty,
+- przerwy sa zapisywane jawnie jako wpisy freq_hz = 0 (cisza), a sasiednie segmenty o tej
+  samej czestotliwosci sa scalane.
+
+Opcjonalne ucinanie dlugosci melodi (--max-duration-ms) wybiera naturalna granice frazy
+(pauza po dlugiej nucie lub dluga pauza) zamiast ciecia w polowie nuty.
 
 Generuje plik .cpp z tablica `const MelodySeg kMelodyData[]` oraz plik naglowkowy .h.
 """
@@ -53,7 +61,7 @@ def parse_smf(path):
     if div & 0x8000:
         raise SystemExit("Division w formacie SMPTE nie jest jeszcze obslugiwane (podaj plik z PPQ)")
 
-    all_events = []  # list of (tick, order, type, channel, a, b) ; type: 'on','off','tempo'
+    all_events = []  # list of (tick, order, type, channel, a, b) ; type: 'on'/'off'
     tempos = [(0, 500000)]  # domyslne 120 BPM
 
     pos = 14
@@ -111,13 +119,16 @@ def parse_smf(path):
                     i += 1
                     order += 1
 
-    # Posortuj globalnie po tickach; przy tym samym ticku najpierw off, potem on (unikniecie uciecia re-triggera)
-    prio = {"tempo": 0, "off": 1, "on": 2}
-    tempos.sort(key=lambda x: (x[0], x[1]))
-    # Upewnij sie, ze na tick 0 jest jakies tempo
-    tempos = [t for t in tempos if t[0] > 0 or t[1] != 500000 or len(tempos) == 1] or [(0, 500000)]
-    if tempos[0][0] != 0:
-        tempos.insert(0, (0, tempos[0][1]))
+    # Sortuj globalnie po tickach; przy tym samym ticku najpierw off, potem on (unikniecie uciecia re-triggera)
+    prio = {"off": 1, "on": 2}
+    # Mapa tempa: domyslne 120 BPM tylko gdy w pliku brak meta-eventu tempa na tick 0.
+    # (Poprzedni filtr usuwal explicite tempo 120 BPM na ticku 0 przy pozniejszych zmianach tempa.)
+    tempo_by_tick = {}
+    for tick, us in sorted(tempos, key=lambda x: x[0]):
+        tempo_by_tick[tick] = us  # kolejne meta-eventy na tym samym ticku nadpisuja poprzednie
+    tempos = sorted(tempo_by_tick.items())
+    if not tempos or tempos[0][0] > 0:
+        tempos.insert(0, (0, 500000))
     all_events.sort(key=lambda e: (e[0], prio[e[2]], e[1]))
 
     # Mapa tempa: lista (tick_start, ms_start, ms_per_tick)
@@ -179,12 +190,12 @@ def parse_smf(path):
 def choose_lead_channel(channels):
     best = None
     for ch, notes in channels.items():
-        if ch == 9 or not notes:  # GM ch 10 (idx 9) = drums
+        if ch == 9 or not notes:  # GM ch 10 (indeks 9) = perkusja
             continue
         in_reg = sum(1 for n in notes if 45 <= n[2] <= 90)
         pitches = [n[2] for n in notes]
         med = sorted(pitches)[len(pitches) // 2]
-        # Score: nuty w rejestrze melodycznym, wyzej srednio (oile nie perkusyjne chipy)
+        # Punktacja: liczba nut w rejestrze melodycznym (45..90) + bonus za mediane wysokosci
         score = in_reg + (10 if med >= 58 else 0) + (5 if med <= 82 else 0)
         if best is None or score > best[0]:
             best = (score, ch)
@@ -245,34 +256,34 @@ def build_segments(notes, tick_to_ms, min_note_ms=30, min_rest_ms=12, gate_ratio
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("midi", help="Sciezka do pliku .mid")
-    ap.add_argument("--channel", type=int, default=None, help="Kanal MIDI 0..15 (0..9 jak indeks kanalu w pliku)")
-    ap.add_argument("--auto-lead", action="store_true", help="Automatycznie wybierz linie przewodnia")
-    ap.add_argument("--gate-ratio", type=float, default=0.85, help="Udzial tonu w slocie rytmicznym (0..1)")
-    ap.add_argument("--min-note-ms", type=int, default=30)
-    ap.add_argument("--max-note-ms", type=int, default=2200)
-    ap.add_argument("--max-duration-ms", type=int, default=0, help="Max calkowity czas melodi (0 = bez limitu); ucina na naturalnej granicy frazy")
-    ap.add_argument("--skip-ms", type=int, default=0, help="Pomin poczatkowe t ms ciszy przed pierwsza nuta")
-    ap.add_argument("--out-cpp", required=True)
-    ap.add_argument("--out-h", required=True)
-    ap.add_argument("--summary-json", default=None)
+    ap = argparse.ArgumentParser(
+        description="Konwertuje plik MIDI (SMF 0/1) do tablicy melodi C dla piezo-buzzerka own_stack SP611S."
+    )
+    ap.add_argument("midi", help="Sciezka do pliku .mid (zostaje lokalnie, nie jest kopiowany do repo)")
+    ap.add_argument("--channel", type=int, default=None,
+                    help="Indeks kanalu MIDI 0..15 (indeks 0-based: np. 5 = szosty kanal); domyslnie auto-wybor")
+    ap.add_argument("--auto-lead", action="store_true",
+                    help="Jawnie wlacz automatyczny wybor linii przewodniej (jest on domyslny bez --channel)")
+    ap.add_argument("--gate-ratio", type=float, default=0.85,
+                    help="Udzial tonu w slocie rytmicznym (0..1, domyslnie 0.85); reszta to pauza artukulacyjna")
+    ap.add_argument("--min-note-ms", type=int, default=30, help="Minimalna dlugosc tonu w ms (domyslnie 30)")
+    ap.add_argument("--max-note-ms", type=int, default=2200, help="Maksymalna dlugosc pojedynczego tonu w ms (domyslnie 2200)")
+    ap.add_argument("--max-duration-ms", type=int, default=0,
+                    help="Max calkowity czas melodi w ms (0 = bez limitu); ucina na naturalnej granicy frazy")
+    ap.add_argument("--out-cpp", required=True, help="Sciezka wyjsciowa tablicy .cpp")
+    ap.add_argument("--out-h", required=True, help="Sciezka wyjsciowa naglowka .h")
+    ap.add_argument("--summary-json", default=None, help="Opcjonalna sciezka podsumowania JSON")
     args = ap.parse_args()
 
     fmt, ntracks, div, tempo_map, tick_to_ms, channels = parse_smf(args.midi)
-    ch = args.channel
-    if ch is None:
-        if args.auto_lead:
-            ch = choose_lead_channel(channels)
-        else:
-            ch = choose_lead_channel(channels)
+    ch = args.channel if args.channel is not None else choose_lead_channel(channels)
+    if ch is None or ch not in channels:
+        raise SystemExit("Nie znaleziono kanalu melodycznego z nutami (sprawdz --channel).")
+
     notes = channels.get(ch, [])
     if not notes:
         raise SystemExit(f"Kanal {ch} nie ma nut!")
 
-    # Przesun poczatek zegara do pierwszej nuty (pomija cisze przed intro)
-    first_t0_ms = tick_to_ms(notes[0][0])
-    # Budujemy wzgledem czasu pierwszej nuty: po prostu buduj z notami a potem opcjonalnie pomiń poczatkowe rest
     segs = build_segments(notes, tick_to_ms, args.min_note_ms, 12, args.gate_ratio, args.max_note_ms)
     # Pomiń ciszę na początku
     while segs and segs[0][0] == 0:
@@ -282,7 +293,7 @@ def main():
         # Szukaj ostatniej naturalnej granicy frazy (pauza po dlugiej nucie lub dluga pauza)
         # takiej, ze calkowity czas bez ogona pauzy <= max_duration_ms.
         cum = 0
-        best_end_idx = None  # liczba segmentow do odciecia (koniec tonu)
+        best_end_idx = None  # lista segmentow po odcieciu (koniec tonu)
         best_trimmed_ms = 0
         for i, (f, d) in enumerate(segs):
             cum += d
@@ -296,7 +307,7 @@ def main():
                     tail = min(d, 150)
                     total_if_cut = tone_cum + tail
                     if total_if_cut <= args.max_duration_ms and (best_end_idx is None or total_if_cut > best_trimmed_ms):
-                        # Oetnij od segmentu i (REST) i skroc pauze do `tail`
+                        # Otnij od segmentu i (REST) i skroc pauze do `tail`
                         trimmed = [list(x) for x in segs[:i]]
                         if tail > 0:
                             trimmed.append([0, tail])
@@ -346,7 +357,7 @@ def main():
     )
 
     summary = {
-        "source": str(args.midi),
+        "source": Path(args.midi).name,
         "format": fmt,
         "tracks": ntracks,
         "division_tpq": div,
@@ -363,7 +374,7 @@ def main():
         "first_16_segs": segs[:16],
     }
     if args.summary_json:
-        Path(args.summary_json).write_text(json.dumps(summary, indent=2), encoding="utf-8")
+        Path(args.summary_json).write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(summary, indent=2))
 
 

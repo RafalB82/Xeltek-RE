@@ -89,8 +89,8 @@ def main():
         upload(0x20200000, loader, 0xF800, 0xF800, "loader.bin")
         time.sleep(0.3)
         upload(0x20000000, fw, 0x2FA00, 0xFE00, "own_stack")
-        print(">>> ZARAZ POZA GRANIEM POWINNA ZABRZMEC 3-NUTOWA MELODIA STARTOWA OWN_STACK (C7-E7-G7) <<<", flush=True)
-        time.sleep(1.5)
+        print(">>> OWN_STACK STARTUJE I GRA AUTONOMICZNIE FRAZE AXEL F (~7,1 s) — ODCZEKAJ DO KONCA <<<", flush=True)
+        time.sleep(8.5)
 
     wr(EP1O, struct.pack("<H", 7))
     st7 = rd(EP1I, 64)
@@ -123,7 +123,7 @@ def main():
         play(f, d)
         play(0, 40)
 
-    print("\nKoniec sekwencji testowej. Na LCD wiersz 3 powinien pokazywac ostatni ton (np. T:440Hz).", flush=True)
+    print("\nKoniec sekwencji testowej. Na LCD wiersz 3 powinien pokazywac 'T:0Hz' (ostatni segment to pauza).", flush=True)
 
 
 if __name__ == "__main__":
