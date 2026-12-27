@@ -112,7 +112,10 @@ static void init_sdram(void)
 
 static void init_spi0(void)
 {
-    /* PA0 MISO, PA1 MOSI, PA2 SPCK, PA3 NPCS0 — Periph A; pull-up on MISO. */
+    /* PA0 MISO, PA1 MOSI, PA2 SPCK, PA3 NPCS0 — all four as Periph A,
+     * matching stock Stage 1 S1_SPI0_Init (4-pin descriptor at flash 0xE08).
+     * PA3 MUST be assigned to hardware NPCS0, otherwise SPI_MR PCS=0b1110
+     * never asserts DataFlash CS and the JEDEC read hangs forever. */
     AT91C_BASE_PIOA->PIO_IDR = 0x0Fu;
     AT91C_BASE_PIOA->PIO_PPUER = 0x01u;
     AT91C_BASE_PIOA->PIO_ABSR &= ~0x0Fu;
@@ -125,19 +128,57 @@ static void init_spi0(void)
     spi->SPI_CR = 0x01u;                 /* SPIEN */
 }
 
+#ifdef DIAG_BEEPS
+/* Diagnostic beeps on 0x30040000 bit 3 (same latch as stock buzzer).
+ * Requires SMC CS2 timing to be set first (done in init_smc()). */
+#define BUZZER_PORT (*(volatile WORD *)0x30040000u)
+
+static void beep_pulses(int n)
+{
+    for (int k = 0; k < n; k++) {
+        BUZZER_PORT = 0x09u;             /* LED bit0 + buzzer bit3 */
+        for (volatile int i = 0; i < 40000; i++) { }
+        BUZZER_PORT = 0x01u;
+        for (volatile int i = 0; i < 60000; i++) { }
+    }
+    for (volatile int i = 0; i < 150000; i++) { }
+}
+#endif
+
+static void init_smc(void)
+{
+    /* Stock SP611S Stage 1 SMC CS0 (ISP1582) and CS2 (LCD/DAC/AE81) timings,
+     * verified from resident flash offset 0x488. */
+    volatile DWORD *smc = (volatile DWORD *)0xFFFFEC00u;
+    smc[0] = 0x00070007u; smc[1] = 0x11081108u;
+    smc[2] = 0x00200020u; smc[3] = 0x00011003u;
+    smc[8] = 0x00070007u; smc[9] = 0x11081108u;
+    smc[10] = 0x00200020u; smc[11] = 0x00011003u;
+}
+
 extern "C" void stage1_main(void)
 {
     init_clocks();
+    init_smc();
     init_sdram();
     init_spi0();
+#ifdef DIAG_BEEPS
+    beep_pulses(1);   /* clocks + SDRAM + SPI0 OK */
+#endif
 
     /* Sanity check: AT45DB161(JEDEC 1F 26) on NPCS0. */
     BYTE jedec[4] = {0, 0, 0, 0};
     const BYTE cmd_id[1] = {0x9Fu};
     df_command(cmd_id, 1, jedec, 4);
     if (jedec[0] != 0x1Fu || jedec[1] != 0x26u) {
+#ifdef DIAG_BEEPS
+        beep_pulses(9);  /* JEDEC failure */
+#endif
         for (;;) { }  /* wrong boot flash — do not execute SDRAM garbage */
     }
+#ifdef DIAG_BEEPS
+    beep_pulses(2);   /* JEDEC OK */
+#endif
 
     /* Continuous Array Read (0x0B): 3-byte packed address + 1 dummy byte.
      * Packed address = page * 0x400 + byte_in_page; page 8 = 0x2000. */
@@ -150,6 +191,9 @@ extern "C" void stage1_main(void)
     };
     BYTE *dst = (BYTE *)STAGE2_SDRAM_ADDR;
     df_command(cmd_read, 5, dst, STAGE2_ALIGNED_SIZE);
+#ifdef DIAG_BEEPS
+    beep_pulses(3);   /* Stage 2 copied into SDRAM */
+#endif
 
     /* Release SPI0 / DataFlash before handing over to Stage 2. */
     AT91C_BASE_SPI0->SPI_CR = 0x80u;
