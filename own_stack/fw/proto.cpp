@@ -440,6 +440,75 @@ extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
                 }
                 break;
             }
+#ifdef SPI_ENABLE_WRITE
+            if (subcmd == 2) {
+                /* In-circuit AT45DB161E page program (528 B/page, Buffer 1):
+                 * a1 = page number (host restricts to our boot image pages),
+                 * EP2 OUT = 1024 B (first 528 B used).
+                 * Sequence per datasheet §7.1/§7.2: 0x84 Buffer 1 Write +
+                 * 528 B, CS high, then 0x83 Buffer 1 -> Main Memory Page
+                 * Program with Built-in Erase, then poll 0xD7 RDY/EPE.
+                 * OTP / Security Register commands are never generated. */
+                DWORD page = a1;
+                int rc = 0;
+                if (page >= 4096u) {
+                    rc = -1;
+                } else if (!receive_to_memory((DWORD)_spi_snap_buf, 1024u)) {
+                    rc = -5;
+                } else {
+                    SpiProbeParams p;
+                    p.cs_port = (a2 == 0u) ? 0u : (BYTE)(a2 & 0xFFu);
+                    p.cs_pin  = (a2 == 0u) ? 3u : (BYTE)((a2 >> 8) & 0xFFu); /* PA3/NPCS0 */
+                    p.scbr    = 32;
+                    p.spi_mode = 0;
+                    p.n_read  = 0;
+
+                    /* 0x84: 14 dummy bits + 10 buffer address bits (0). */
+                    _spi_rd_buf[0] = 0x84u;
+                    _spi_rd_buf[1] = 0;
+                    _spi_rd_buf[2] = 0;
+                    _spi_rd_buf[3] = 0;
+                    for (int i = 0; i < 528; i++)
+                        _spi_rd_buf[4 + i] = ((BYTE *)_spi_snap_buf)[i];
+                    rc = spi_probe_xfer(&p, _spi_rd_buf, 532u, _spi_rd_buf);
+
+                    /* 0x83: 2 dummy + 12 page addr (PA) + 10 dummy bits. */
+                    if (rc == 0) {
+                        BYTE pg[4] = {
+                            0x83u,
+                            (BYTE)((page >> 6) & 0xFFu),
+                            (BYTE)((page << 2) & 0xFFu),
+                            0x00u
+                        };
+                        rc = spi_probe_xfer(&p, pg, 4u, _spi_rd_buf);
+                    }
+
+                    /* Poll status 0xD7 (2 bytes): bit7 RDY, bit1 PROTECT,
+                     * byte2 bit5 EPE (erase/program error). */
+                    if (rc == 0) {
+                        BYTE cmd_st[1] = { 0xD7u };
+                        BYTE st[2] = { 0, 0 };
+                        int ready = 0;
+                        for (int tries = 0; tries < 500; tries++) {
+                            p.n_read = 2;
+                            rc = spi_probe_xfer(&p, cmd_st, 1u, st);
+                            p.n_read = 0;
+                            if (rc != 0) break;
+                            if (st[0] & 0x80u) { ready = 1; break; }
+                            WaitByTimerMks(1000);
+                        }
+                        if (rc == 0 && !ready) rc = -11;
+                        if (rc == 0 && (st[0] & 0x02u)) rc = -12; /* protected */
+                        if (rc == 0 && (st[1] & 0x20u)) rc = -13; /* EPE */
+                    }
+                }
+                if (rc != 0) {
+                    _isAdapterError = 1;
+                    extra = (WORD)(-rc);
+                }
+                break;
+            }
+#endif
             break;
         }
         case 49: { /* 0x31 buzzer / LED control for custom programs */

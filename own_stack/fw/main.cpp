@@ -452,6 +452,7 @@ extern "C" int main(void)
     _USB_Device_Request.wLength = 0;
 
     D14_WR32(D14_OFF_INT, 0xFFFFFFFFu); /* clear pending D14 status bits */
+    Buzzer_Off();      /* ensure the piezo latch is off on cold boot */
 
     LCD_Init();
 #ifdef BOOTFLASH_STANDALONE

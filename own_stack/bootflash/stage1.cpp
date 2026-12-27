@@ -30,6 +30,10 @@ static inline void spi_put(BYTE b)
 static inline BYTE spi_get(void)
 {
     AT91PS_SPI spi = AT91C_BASE_SPI0;
+    /* AT91 SPI clocks one byte per TDR write; a read transaction must write
+     * a dummy byte to TDR before waiting for RDRF. */
+    while (!(spi->SPI_SR & AT91C_SPI_TDRE)) { }
+    spi->SPI_TDR = 0xFFu;
     while (!(spi->SPI_SR & AT91C_SPI_RDRF)) { }
     return (BYTE)(spi->SPI_RDR & 0xFFu);
 }
