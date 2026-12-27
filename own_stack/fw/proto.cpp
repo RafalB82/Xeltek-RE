@@ -10,6 +10,7 @@
 #include "D14.h"
 #include "usb_init.h"
 #include "melody_data.h"
+#include "spi_probe.h"
 
 PROG_STRUC _chipInSocket;
 static BYTE _param_readback[0x400];
@@ -174,6 +175,49 @@ extern "C" void USB_BlockMemory_Send(void)
                  ((DWORD)_cmd_buf[9] << 8)  | (DWORD)_cmd_buf[8];
     send_from_memory(addr, size);
 }
+
+/* EP2 IN sender for dumps: reuses the proven 16-bit ep2_send_packet path
+ * (16-bit register accesses + inter-packet delay, no 32-bit D14_INT polling). */
+static bool send_mem_paced(const BYTE *src, DWORD size)
+{
+    for (DWORD off = 0; off < size; off += 512) {
+        DWORD chunk = size - off;
+        if (chunk > 512) chunk = 512;
+        ep2_send_packet(src + off, (int)chunk);
+    }
+    return true;
+}
+
+/* Receive one EP2 OUT prefix packet for cmd 0x30 using 16-bit D14 accesses.
+ * Clears stale EP2RX flag BEFORE polling (host only starts EP2 OUT payload
+ * several ms after the EP1 OUT header, which is already consumed). */
+static bool ep2_receive_prefix(BYTE *dst, int maxlen, int *got)
+{
+    D14_WR16(D14_OFF_INT, (WORD)eUSBMSK_EP2RX_CHECK);
+    DWORD guard = 40000000u;
+    WORD raw;
+    do {
+        raw = D14_RD16(D14_OFF_INT);
+        if (raw & eUSBMSK_EP2RX_CHECK) break;
+    } while (--guard > 0);
+    if (!(raw & eUSBMSK_EP2RX_CHECK)) return false;
+
+    D14_WR16(D14_OFF_EPINDEX, eUSB_ENDP_EP2RX);
+    WORD len = D14_RD16(D14_OFF_BUFLEN);
+    if (len > maxlen) len = (WORD)maxlen;
+    for (unsigned i = 0; i < len; i += 2) {
+        WORD w = D14_RD16(D14_OFF_DATA);
+        dst[i] = (BYTE)(w & 0xFF);
+        if (i + 1 < (unsigned)maxlen && i + 1 < len) dst[i + 1] = (BYTE)(w >> 8);
+    }
+    D14_WR16(D14_OFF_INT, (WORD)eUSBMSK_EP2RX_CHECK);
+    *got = len;
+    return true;
+}
+
+static BYTE _spi_wr_buf[512];
+static BYTE _spi_rd_buf[65536];
+static DWORD _spi_snap_buf[256];
 
 static void send_feature_names(void)
 {
@@ -354,6 +398,50 @@ extern "C" void USB_ReceiveBuf_EP1RX_Parse(void)
         case 15:
             send_feature_names();
             break;
+        case 48: { /* 0x30 custom read-only SPI flash dumper (never writes flash) */
+            BYTE subcmd = _cmd_buf[2];
+            DWORD a1 = ((DWORD)_cmd_buf[7] << 24) | ((DWORD)_cmd_buf[6] << 16) |
+                       ((DWORD)_cmd_buf[5] << 8) | (DWORD)_cmd_buf[4];
+            DWORD a2 = ((DWORD)_cmd_buf[11] << 24) | ((DWORD)_cmd_buf[10] << 16) |
+                       ((DWORD)_cmd_buf[9] << 8) | (DWORD)_cmd_buf[8];
+            if (subcmd == 0) {
+                int words = spi_probe_snapshot(_spi_snap_buf, 256);
+                DWORD send_n = ((DWORD)words * 4u + 511u) & ~511u;
+                if (!send_mem_paced((const BYTE *)_spi_snap_buf, send_n))
+                    _isAdapterError = 1;
+                break;
+            }
+            if (subcmd == 1) {
+                SpiProbeParams p;
+                p.cs_port = (BYTE)(a1 & 0xFFu);
+                p.cs_pin = (BYTE)((a1 >> 8) & 0xFFu);
+                p.scbr = (BYTE)((a1 >> 16) & 0xFFu);
+                p.spi_mode = (BYTE)((a1 >> 24) & 3u);
+                p.n_read = a2 & 0xFFFFu;
+                DWORD n_write = (a2 >> 16) & 0xFFu;
+                DWORD send_n = (p.n_read + 511u) & ~511u;
+                if (send_n == 0) send_n = 512;
+                for (int i = 0; i < 65536; i++) _spi_rd_buf[i] = 0;
+
+                int rc = 0;
+                if (n_write > 0) {
+                    int got = 0;
+                    if (!ep2_receive_prefix(_spi_wr_buf, 512, &got) || got < (int)n_write)
+                        rc = -5; /* short prefix transfer on EP2 OUT */
+                }
+                if (rc == 0)
+                    rc = spi_probe_xfer(&p, _spi_wr_buf, n_write, _spi_rd_buf);
+
+                if (!send_mem_paced(_spi_rd_buf, send_n))
+                    rc = -10; /* EP2 IN TX timeout */
+                if (rc != 0) {
+                    _isAdapterError = 1;
+                    extra = (WORD)(-rc);
+                }
+                break;
+            }
+            break;
+        }
         case 49: { /* 0x31 buzzer / LED control for custom programs */
             BYTE bsub = _cmd_buf[2];
             DWORD a1 = ((DWORD)_cmd_buf[7] << 24) | ((DWORD)_cmd_buf[6] << 16) |

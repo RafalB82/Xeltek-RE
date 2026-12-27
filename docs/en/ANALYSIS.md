@@ -432,6 +432,19 @@ not a complete board specification.
   address registers behind a CPLD decoder marked XELTEK). The public `sded5-fpga`
   project shows that a custom XC2S50E bitstream can be loaded and custom registers
   (`0x30000010..0x30000016`) can be used.
+- **`0x30040000`–`0x30040008+` and `0x30080000`–`0x30080004`** — register window of
+  the MPU board logic (`AE81`): LEDs/buzzer/flags (`0x30040000`), mode/session register
+  (`0x30040002`), LCD/DAC bus (`0x30040004`, `0x30040008+2*ch`), and power switch bank at
+  `0x30080000`–`04`. These windows are decoded by MPU board glue logic, separate from the
+  XC2S50E channel registers at `0x30000000/2`. The `0x10080000`–`06` window handles the
+  CompactFlash port (`SP6K_TEST_FPGA_ANALYSIS.md`), and `0x10080002/4` is also used for
+  streaming in algorithms.
+- **`AE81` (`U13`), `AE801` (`U14`) and `MB85RC16` FRAM (`U9`):** full `SP6K MPU BOARD`
+  component map, external T48 programmer verification of the SPI flash (100% match
+  + 128 B OTP Security Register), FRAM contents explanation, and the decompiled `AE801`
+  cryptographic ID protocol (`cmd 5`/`0x0a`/`0x14`/`6`, GPIO PB20–PB25/PC3, registers
+  `0x30040002/4`) and its separation from the XC2S50E bitstream:
+  [`SPI_FLASH_FRAM_AE801.md`](SPI_FLASH_FRAM_AE801.md) (PL: [`SPI_FLASH_FRAM_AE801_PL.md`](../SPI_FLASH_FRAM_AE801_PL.md)).
 
 ### 8.3 Firmware execution model
 - Firmware is **bare-metal**: vectors + PLL/PMC, SDRAMC, MMU, AIC and external device
@@ -493,7 +506,9 @@ compatible with 610P/611S; no separate project exactly for `nsp61x`/SP611S was f
   (2017): <https://habr.com/ru/articles/320870>,
   EN translation: <https://sudonull.com/post/73839-XELTEK-adapter-cloning-protection-mechanism>
   — 6100 teardown, AT91SAM9G20, ISP1582, XC2S50E, AE801, boot chain,
-  AE801/RSA protocol, `loader.bin` at `0x20020000`.
+  AE801/RSA protocol, `loader.bin` at `0x20020000`. Full implementation of this
+  protocol decompiled in the SP611S resident (with GPIO pins and USB commands):
+  see `SPI_FLASH_FRAM_AE801.md`.
 - Habr / `beketata`, **"Создание программного модуля для программатора XELTEK
   SuperPro 6100"** (2018): <https://habr.com/ru/articles/430634>,
   EN: <https://sudonull.com/post/8042-Creating-a-software-module-for-the-programmer-XELTEK-SuperPro-6100>
