@@ -25,6 +25,11 @@ static inline void spi_put(BYTE b)
     AT91PS_SPI spi = AT91C_BASE_SPI0;
     while (!(spi->SPI_SR & AT91C_SPI_TDRE)) { }
     spi->SPI_TDR = b;
+    /* Every TDR write clocks one byte into RDR; drain RDRF before the next
+     * byte, matching stock S1_SPI0_Xfer. Otherwise the following spi_get()
+     * reads a stale prefix byte and shifts JEDEC/payload data by one byte. */
+    while (!(spi->SPI_SR & AT91C_SPI_RDRF)) { }
+    (void)spi->SPI_RDR;
 }
 
 static inline BYTE spi_get(void)
