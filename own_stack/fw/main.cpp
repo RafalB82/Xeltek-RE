@@ -6,6 +6,39 @@
 #include "usb_init.h"
 #include "melody_data.h"
 
+#ifdef BOOTFLASH_STANDALONE
+/* Cold-boot ISP1582 (D14) control handling without FIQ: service bus reset,
+ * VBUS SoftConnect and EP0 SETUP requests while our main loop polls EP1RX.
+ * Only compiled for the standalone AT45DB161E boot-flash image. */
+static BYTE _bootflash_usb_ready = 0;
+
+static void bootflash_usb_poll(void)
+{
+    if (!_bootflash_usb_ready) return;
+    D14_Cntrl_Reg.D14_UNLOCK_DEVICE = 0xAA37u;
+    WORD pending = (WORD)(D14_Cntrl_Reg.D14_INT.VALUE & 0x3FDB9u);
+    if (!pending) return;
+    D14_Cntrl_Reg.D14_INT.VALUE = pending;  /* ISP1582 clears INT bits by writing 1 */
+    _USB_Int_Flag.VALUE |= pending;
+    _USB_Int_Flag.VALUE &= 0x3FDB9u;
+
+    if (_USB_Int_Flag.BITS.BRESET) {
+        _USB_Int_Flag.BITS.BRESET = 0;
+        if (_USB_Int_Flag.BITS.HS_STAT) {
+            _USB_Int_Flag.BITS.HS_STAT = 0;
+            _USB_Kernel_Flag.VALUE &= 0xFF7FFFFFu;  /* FULL_SPEED */
+        } else {
+            _USB_Kernel_Flag.VALUE |= 0x00800000u;  /* HIGH_SPEED */
+        }
+        USB_INTs_Setup();
+    } else if (_USB_Int_Flag.BITS.VBUS) {
+        _USB_Int_Flag.BITS.VBUS = 0;
+        D14_Cntrl_Reg.D14_MODE.BITS.SOFTCT = 1;
+    }
+    USB_Debug_Mode();  /* EP0 SETUP + SUSP (chap_9.cpp) */
+}
+#endif
+
 BYTE _isAdapterError = 0;
 BYTE _isInProgProc = 0;
 WORD _usb_Buf_EP1TX[32];
@@ -78,8 +111,12 @@ extern "C" void WaitByTimerMks(int us)
 
 extern "C" void WaitByTimerMs(int ms)
 {
-    for (int i = 0; i < ms; i++)
+    for (int i = 0; i < ms; i++) {
+#ifdef BOOTFLASH_STANDALONE
+        bootflash_usb_poll();  /* keep USB control requests alive during Axel F */
+#endif
         WaitByTimerMks(1000);
+    }
 }
 
 /* Buzzer / LEDs latch on CS2 bus at 0x30040000 (16-bit strh).
@@ -259,8 +296,19 @@ extern "C" void LEDS_BEEP_OnOff(BYTE led)
     BUZZER_LEDS_PORT = _leds_beep_state;
 }
 
-/* SMC CS0 (ISP1582) is already configured by the loader/resident firmware. */
-extern "C" void SMC_Setup(void) { }
+/* SMC CS0 (ISP1582 at 0x10000000) and CS2 (FPGA at 0x30000000) timings.
+ * Stock values verified from SP611S resident Stage 1 (flash offset 0x488).
+ * When loaded via loader.bin over USB, the loader already configured SMC. */
+extern "C" void SMC_Setup(void)
+{
+#ifdef BOOTFLASH_STANDALONE
+    volatile DWORD *smc = (volatile DWORD *)0xFFFFEC00u;
+    smc[0] = 0x00070007u; smc[1] = 0x11081108u;
+    smc[2] = 0x00200020u; smc[3] = 0x00011003u;   /* CS0: ISP1582 */
+    smc[8] = 0x00070007u; smc[9] = 0x11081108u;
+    smc[10] = 0x00200020u; smc[11] = 0x00011003u; /* CS2: XC2S50E/AE81 */
+#endif
+}
 
 extern "C" void DisableTimer(AT91PS_TC pTC, AT91_REG tc_cmr)
 {
@@ -406,6 +454,11 @@ extern "C" int main(void)
     D14_WR32(D14_OFF_INT, 0xFFFFFFFFu); /* clear pending D14 status bits */
 
     LCD_Init();
+#ifdef BOOTFLASH_STANDALONE
+    LCD_Print(eLCD_LINE4, "BOOT: SPI FLASH");
+    USB_Init();    /* cold-boot ISP1582 init (may overwrite line4 with USB ID ERROR!) */
+    _bootflash_usb_ready = 1;
+#endif
     LCD_Status("Axel F: playing...");
     PlayAxelFSegment(0, 0);
     LCD_Status("Axel F: OK");

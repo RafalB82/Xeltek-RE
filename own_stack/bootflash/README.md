@@ -1,0 +1,52 @@
+# Samodzielny obraz bootowy SP611S dla AT45DB161E (PL) · [EN](README.en.md)
+
+Buduje **kompletny zastępczy flash bootowy** dla układu `AT45DB161E` (U8 na `SP6K MPU BOARD`,
+16 Mbit SPI DataFlash, strony 528 B): ROM AT91SAM9G20 ładuje nasz własny Stage 1 z DataFlash
+do wewnętrznego SRAM, a ten wczytuje nasz `own_stack` (Stage 2, z napisami LCD i melodią
+Axel F) do SDRAM i uruchamia go — **bez potrzeby wgrywania `loader.bin` ani udziału PC**.
+
+## Łańcuch boota
+
+| Etap | Gdzie | Rozmiar | Co robi |
+|---|---|---|---|
+| ROM | wewn. ROM 64 KB | — | Czyta pierwsze 8 słów komendą DataFlash `0x0B`; wektor 6 pod `0x14` podaje rozmiar Stage 1 (<16 KiB); ładuje go do SRAM0, robi remap SRAM0 na `0x0` i skacze na `0x0` |
+| Stage 1 | `stage1_vectors.S` + `stage1.cpp`, linkowany @ `0x0` | 820 B | PMC/PLL (MCK ≈ 99,2 MHz), SDRAM (2× W9825G6KH-6), SPI0 na `PA0..PA3`/NPCS0, kontrola JEDEC (`1F 26`), potem odczyt Stage 2 komendą `0x0B` z adresu packed `0x2000` (strona 8) do SDRAM `0x20000000` i skok tam |
+| Stage 2 | `../fw` z `-DBOOTFLASH_STANDALONE`, linkowany @ `0x20000000` | 18 047 B | `LowLevelInit`, MMU, timingu SMC CS0/CS2, inicjalizacja ISP1582 (D14) na zimno, napisy LCD 20×4, melodia Axel F i pętla komend USB (`0x30`/`0x31`/`0x32` itd.) |
+
+### Układ pełnego obrazu (`SP611S_OWN_BOOTFLASH_528.BIN`, 2 162 688 B)
+- `0x0000..0x107F` (strony 0–7): Stage 1 + wypełnienie `0xFF`; wektor 6 (`0x14`) = `820` (`0x334`).
+- `0x1080..0x56FF` (strona 8+): Stage 2 (`18 047` B).
+- reszta: `0xFF` (skasowany DataFlash). Rejestr OTP Security Register **nie jest** uwzględniony.
+
+## Co widać po włączeniu zasilania
+- Wiersz 1 LCD: `Hacked by RafalB82`
+- Wiersz 2 LCD: `own_stack SP611S`
+- Wiersz 3 LCD: `Axel F: playing...` → `Axel F: OK` (46 segmentów, 7 113 ms, 220–587 Hz na `SPK1` przez `0x30040000` bit `0x08` + TC0)
+- Wiersz 4 LCD: `BOOT: SPI FLASH` (albo `USB ID ERROR!` przy błędzie identyfikacji ISP1582)
+
+## Budowanie
+```bash
+make -C own_stack/bootflash
+```
+Wynik: `out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN` (SHA-256
+`b1d3c2febd6344ad5996ea61fec30c1f8780240bca91ea7b6ac9b75fe567713c`).
+Domyślny obraz wgrywany po USB (`own_stack/fw/fw.bin`) pozostaje bez zmian (bez flagi
+`-DBOOTFLASH_STANDALONE`, bajt w bajt identyczny jak po PR #7: `7f978578…130b`).
+
+## Zapisywanie programatorem XGecu T48
+1. Wybrać układ **`AT45DB161E[Page528]@SOIC8`**, zasilanie **3,3 V**.
+2. Wczytać `out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN` (2 162 688 B).
+3. **Nie programować rejestru OTP Security Register** (64 B jednorazowego zapisu użytkownika,
+   obecnie `0xFF`; 64 B fabrycznego UID jest tylko do odczytu).
+4. Program + Verify, zamontować U8 na `SP6K MPU BOARD` i zrobić cykl zasilania (Rigol CH2 12 V / 1 A).
+
+## Stan i ostrzeżenie o odzyskiwaniu
+- **Zbudowany i zweryfikowany statycznie** (format wektorów, rozmiar Stage 1 < 16 KiB,
+  mapowanie JEDEC/adresu packed, układ obrazu, powtarzalny SHA-256, brak regresji
+  w `own_stack/fw/fw.bin`).
+- **NIE był jeszcze testowany na żywym sprzęcie.** Inicjalizacja ISP1582/D14 na zimno
+  (`USB_Init` + `bootflash_usb_poll`) to nowy kod wymagający walidacji po włączeniu płyty.
+- Jeśli obraz nie zbootuje albo USB nie wylicytuje, ROM **nie przejdzie do SAM-BA**
+  (znajdzie poprawny obraz w DataFlash) — odzyskiwanie wymaga wymazania lub przepisania
+  U8 zewnętrznie w T48 (wylutowanie / adapter SOIC-8). Przed zapisem zachować kopię
+  oryginalnego zrzutu stockowego.
