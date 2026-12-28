@@ -1,13 +1,20 @@
 #!/usr/bin/env python3
 """In-circuit programmer for the SP611S AT45DB161E boot flash (528 B/page).
 
-Requires our own_stack built with -DSPI_ENABLE_WRITE (cmd 0x30 subcmd 2 adds
-AT45DB161E Buffer 1 page program 0x84 + Buffer 1 -> Main Memory page program
-with built-in erase 0x83 + 0xD7 RDY/EPE poll; OTP commands are never issued).
+Requires our own_stack built with -DSPI_ENABLE_WRITE:
+    make -C own_stack/fw fw_write.bin
+(cmd 0x30 subcmd 2 adds AT45DB161E Buffer 1 Write 0x84 + Buffer 1 -> Main
+Memory Page Program with Built-in Erase 0x83 + 0xD7 RDY/EPE poll; OTP
+commands are never issued).  The script probes subcmd 2 with an out-of-range
+page before touching the flash, so a read-only fw.bin is rejected up front.
 
-Safety order: Stage 2 pages (8..42) are written and verified BEFORE Stage 1
-pages (0..7), so an interruption leaves the boot ROM able to fall back to
-SAM-BA USB (or lets us re-run this tool) instead of bricking Stage 1.
+Only pages containing non-0xFF image data (pages 0..n_pages-1) are written;
+remaining flash pages are left unchanged.  Stage 2 pages are written and
+verified BEFORE Stage 1 pages (0..7), so an interruption leaves Stage 1
+untouched until the end.  However the stock Stage 2 area (from page 8) is
+already overwritten at that point; if the board is reset mid-run it may not
+boot stock firmware and recovery requires re-running this tool while
+own_stack is still alive in RAM or external T48 reprogramming of U8.
 """
 import argparse
 import hashlib
@@ -35,24 +42,69 @@ def read_page(d, page, port=0, pin=3, mode=0, scbr=32):
     return data
 
 
-def program_page(d, page, data528, port=0, pin=3):
+WRITE_ERRORS = {
+    1: "page out of range / invalid CS",
+    5: "EP2 payload receive failed",
+    6: "CS pin protected",
+    7: "CS held low or not high",
+    8: "n_read too large",
+    9: "SPI FIFO timeout",
+    11: "DataFlash RDY poll timeout",
+    12: "DataFlash sector-protected",
+    13: "DataFlash erase/program error (EPE)",
+}
+
+
+def wr_exact(d, ep, data, timeout=30000):
+    n = d.wr(ep, data, timeout=timeout)
+    if n != len(data):
+        raise RuntimeError(f"short USB write on EP {ep:#x}: {n}/{len(data)} B")
+
+
+def check_write_firmware(d):
+    """Reject a read-only own_stack before any flash write.
+
+    Firmware with SPI_ENABLE_WRITE validates page number first and answers
+    cmd 0x30 subcmd 2 with page=4096 by status=4, extra=1 (no EP2 payload is
+    read, no flash command is issued).  Firmware without SPI_ENABLE_WRITE
+    silently ignores subcmd 2 and returns status=3.
+    """
+    pkt = struct.pack("<HBBII", CMD_FLASH, 2, 0, 4096, 0)
+    wr_exact(d, EP1O, pkt, timeout=5000)
+    st = d.rd_exact(EP1I, 64, timeout=5000)
+    status = st[0]
+    extra = st[2] | (st[3] << 8)
+    if status != 4 or extra != 1:
+        sys.exit(
+            "write-capable own_stack not loaded "
+            f"(probe status={status:#x} extra={extra}) — build it with "
+            "`make -C own_stack/fw fw_write.bin` and pass --fw own_stack/fw/fw_write.bin"
+        )
+    print("Write-capable own_stack OK (subcmd 2 rejects probe page 4096)", flush=True)
+
+
+def program_page(d, page, data528):
     if len(data528) != PAGE:
         raise ValueError("page data must be 528 B")
     pkt = struct.pack("<HBBII", CMD_FLASH, 2, 0, page, 0)
-    d.wr(EP1O, pkt, timeout=5000)
+    wr_exact(d, EP1O, pkt, timeout=5000)
     payload = data528 + b"\x00" * (1024 - PAGE)
-    d.wr(EP2O, payload[:512], timeout=10000)
-    d.wr(EP2O, payload[512:1024], timeout=10000)
+    wr_exact(d, EP2O, payload[:512], timeout=10000)
+    wr_exact(d, EP2O, payload[512:1024], timeout=10000)
     st = d.rd_exact(EP1I, 64, timeout=30000)
     if st[0] != 3:
         extra = st[2] | (st[3] << 8)
-        raise RuntimeError(f"program page {page} failed: status={st[0]:#x} extra={extra}")
+        reason = WRITE_ERRORS.get(extra, "unknown")
+        raise RuntimeError(
+            f"program page {page} failed: status={st[0]:#x} extra={extra} ({reason})"
+        )
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default="/tmp/sp611probe")
-    ap.add_argument("--fw", required=True, help="own_stack fw.bin built with -DSPI_ENABLE_WRITE")
+    ap.add_argument("--fw", required=True,
+                    help="write-capable own_stack built with `make -C own_stack/fw fw_write.bin`")
     ap.add_argument("--image", required=True, help="full 2,162,688 B boot flash image")
     ap.add_argument("--stock", default=None, help="stock backup for pre-check (first pages)")
     ap.add_argument("--force", action="store_true", help="skip stock pre-check")
@@ -75,11 +127,12 @@ def main():
     if not args.no_boot:
         d.boot_own_stack()
     else:
-        d.wr(EP1O, struct.pack("<H", 7), timeout=3000)
+        wr_exact(d, EP1O, struct.pack("<H", 7), timeout=3000)
         st = d.rd_exact(EP1I, 64, timeout=5000)
         print(f"cmd 7 (reuse own_stack): {st[:8].hex()}", flush=True)
         if st[0] != 1:
             sys.exit("own_stack not responding — perform a clean power cycle and rerun")
+    check_write_firmware(d)
 
     jid, _ = d.spi_xfer([0x9F], 8, cs_port=0, cs_pin=3, scbr=32, mode=0)
     if jid is None or not jid.startswith(b"\x1f\x26"):
@@ -93,6 +146,8 @@ def main():
 
     if args.stock and not args.force:
         stock = open(args.stock, "rb").read()
+        if len(stock) != PAGE * PAGES_TOTAL:
+            sys.exit(f"bad stock backup size {len(stock)} B (expected {PAGE * PAGES_TOTAL})")
         mismatch = []
         for page in range(n_pages):
             if read_page(d, page) != stock[page * PAGE:(page + 1) * PAGE]:
@@ -122,6 +177,7 @@ def main():
     print(f"FINAL VERIFY: {'OK' if sha == want_sha else 'MISMATCH'} ({n_pages} pages, {time.monotonic() - t0:.1f} s)", flush=True)
     print(f"  flash SHA-256: {sha}", flush=True)
     print(f"  image SHA-256: {want_sha}", flush=True)
+    print(f"  note: pages {n_pages}..{PAGES_TOTAL - 1} were not modified (outside image data)", flush=True)
     if sha != want_sha:
         sys.exit("FINAL VERIFY FAILED — do not power-cycle")
 

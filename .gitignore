@@ -22,6 +22,8 @@ Xeltek_test/
 
 # Build noise
 own_stack/bootflash/build/
+own_stack/fw/build_write/
+own_stack/fw/fw_write.bin
 own_stack/fw/*.o
 own_stack/fw/*.elf
 own_stack/fw/*.map

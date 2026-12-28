@@ -41,6 +41,31 @@ The default USB-loaded `own_stack/fw/fw.bin` is unaffected (compiled without
    currently `0xFF`; the 64 B factory UID is read-only).
 4. Program + verify, then reinstall U8 on `SP6K MPU BOARD` and power-cycle (Rigol CH2 12 V / 1 A).
 
+## In-circuit programming (alternative to T48)
+
+`tools/program_bootflash.py` writes the image over USB from a write-capable
+`own_stack` running in SDRAM. Build it as a separate target so the default
+`own_stack/fw/fw.bin` stays read-only and unchanged:
+
+```bash
+make -C own_stack/fw fw_write.bin
+sudo env PYTHONPATH=/tmp/sp611probe/pylib python3 tools/program_bootflash.py \
+  --root /tmp/sp611probe \
+  --fw own_stack/fw/fw_write.bin \
+  --image out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN \
+  --stock /home/rafal/xeltek_dumps/AT45DB161_sp611s_bootflash.bin
+```
+
+The script first probes `cmd 0x30` subcmd 2 (out-of-range page) to reject a
+read-only firmware, then checks JEDEC `1F 26`, status (ready, unprotected,
+528-byte mode), optional stock-page pre-check, and writes Stage 2 pages before
+Stage 1 pages. Every page is read back with `0xD2` and the final SHA-256 covers
+all written pages. Only pages containing image data (`0..n_pages-1`) are
+programmed; the remaining pages are left unchanged. The standalone Stage 2 in
+this image is built without `SPI_ENABLE_WRITE`, so after booting it in-circuit
+writing requires loading the stock firmware/loader again or T48 external
+programming.
+
 ## Status and recovery warning
 - **Built and statically verified** (vector format, Stage 1 size < 16 KiB, JEDEC/packed
   address mapping, image layout, reproducible SHA-256, no regression in `own_stack/fw/fw.bin`).

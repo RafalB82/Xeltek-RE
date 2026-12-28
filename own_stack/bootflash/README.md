@@ -40,6 +40,31 @@ Domyślny obraz wgrywany po USB (`own_stack/fw/fw.bin`) pozostaje bez zmian (bez
    obecnie `0xFF`; 64 B fabrycznego UID jest tylko do odczytu).
 4. Program + Verify, zamontować U8 na `SP6K MPU BOARD` i zrobić cykl zasilania (Rigol CH2 12 V / 1 A).
 
+## Zapis in-circuit (alternatywa dla T48)
+
+`tools/program_bootflash.py` zapisuje obraz przez USB z `own_stack` z obsługą
+zapisu uruchomionego w SDRAM. Buduje się go osobnym celem, dzięki czemu domyślny
+`own_stack/fw/fw.bin` pozostaje tylko do odczytu i bez zmian:
+
+```bash
+make -C own_stack/fw fw_write.bin
+sudo env PYTHONPATH=/tmp/sp611probe/pylib python3 tools/program_bootflash.py \
+  --root /tmp/sp611probe \
+  --fw own_stack/fw/fw_write.bin \
+  --image out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN \
+  --stock /home/rafal/xeltek_dumps/AT45DB161_sp611s_bootflash.bin
+```
+
+Skrypt najpierw sonduje `cmd 0x30` subcmd 2 (strona poza zakresem), żeby odrzucić
+firmware tylko do odczytu, następnie sprawdza JEDEC `1F 26`, status (gotowy,
+niezabezpieczony, tryb 528 B), opcjonalnie porównuje strony stockowe i zapisuje
+najpierw strony Stage 2, potem Stage 1. Każda strona jest odczytywana ponownie
+komendą `0xD2`, a końcowy SHA-256 obejmuje wszystkie zapisane strony. Programowane
+są tylko strony zawierające dane obrazu (`0..n_pages-1`); pozostałe strony pozostają
+bez zmian. Samodzielny Stage 2 w tym obrazie jest zbudowany bez
+`SPI_ENABLE_WRITE`, więc po jego uruchomieniu zapis in-circuit wymaga ponownego
+załadowania stockowego firmware/loadera albo zewnętrznego programowania T48.
+
 ## Stan i ostrzeżenie o odzyskiwaniu
 - **Zbudowany i zweryfikowany statycznie** (format wektorów, rozmiar Stage 1 < 16 KiB,
   mapowanie JEDEC/adresu packed, układ obrazu, powtarzalny SHA-256, brak regresji
