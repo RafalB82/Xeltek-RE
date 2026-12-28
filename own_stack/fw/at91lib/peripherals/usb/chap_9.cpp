@@ -655,12 +655,27 @@ void USB_get_descriptor()
 
 		D14_Cntrl_Reg.D14_BUFFER_LENGTH = bufIndex;
 
+#ifdef BOOTFLASH_STANDALONE
+		/* Send exactly ceil(bufIndex/2) words.  The old unconditional
+		 * bufIndex++ made even-length descriptors (e.g. the 18-byte device
+		 * descriptor) write one extra word into EP0TX.  The ISP1582 kept it,
+		 * so the next control IN (9-byte config header) was shifted by two
+		 * stale bytes and Linux rejected it with -ENODATA (-61). */
+		BYTE sendBytes = (BYTE)(bufIndex + (bufIndex & 1));
+		if (bufIndex & 1)
+			buf[bufIndex] = 0;
+		for (i = 0; i < sendBytes; i += 2)
+		{
+			D14_Cntrl_Reg.D14_DATA_PORT = *(WORD*)&buf[i];
+		}
+#else
 		bufIndex++;																// in case of bufIndex is odd
 
 		for( i=0; i<bufIndex; i+=2 )
 		{
 			D14_Cntrl_Reg.D14_DATA_PORT = *(WORD*)&buf[i];
 		}
+#endif
 
 		USB_wait_ep0tx();
 		USB_ep0out_ack();
