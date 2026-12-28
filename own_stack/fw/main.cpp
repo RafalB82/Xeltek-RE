@@ -9,33 +9,48 @@
 #ifdef BOOTFLASH_STANDALONE
 /* Cold-boot ISP1582 (D14) control handling without FIQ: service bus reset,
  * VBUS SoftConnect and EP0 SETUP requests while our main loop polls EP1RX.
- * Only compiled for the standalone AT45DB161E boot-flash image. */
+ * Only compiled for the standalone AT45DB161E boot-flash image.
+ *
+ * Important: only control bits are consumed here (BRESET/SUSP/HS_STAT/VBUS/
+ * EP0SETUP).  EP1RX/EP2RX bits must stay untouched in D14_INT because
+ * proto.cpp ep1_receive() polls the hardware INT register directly; clearing
+ * them here would silently drop an incoming USB command. */
+#define BOOTFLASH_USB_CTRL_MASK \
+    ((1u << 0) | (1u << 3) | (1u << 4) | (1u << 5) | (1u << 7) | (1u << 8))
+
 static BYTE _bootflash_usb_ready = 0;
+static BYTE _bootflash_usb_in_poll = 0;
 
 static void bootflash_usb_poll(void)
 {
-    if (!_bootflash_usb_ready) return;
+    if (!_bootflash_usb_ready || _bootflash_usb_in_poll) return;
+    _bootflash_usb_in_poll = 1;
     D14_Cntrl_Reg.D14_UNLOCK_DEVICE = 0xAA37u;
-    WORD pending = (WORD)(D14_Cntrl_Reg.D14_INT.VALUE & 0x3FDB9u);
-    if (!pending) return;
-    D14_Cntrl_Reg.D14_INT.VALUE = pending;  /* ISP1582 clears INT bits by writing 1 */
-    _USB_Int_Flag.VALUE |= pending;
-    _USB_Int_Flag.VALUE &= 0x3FDB9u;
+    WORD pending = (WORD)(D14_Cntrl_Reg.D14_INT.VALUE & BOOTFLASH_USB_CTRL_MASK);
+    if (pending) {
+        D14_Cntrl_Reg.D14_INT.VALUE = pending;  /* ISP1582 clears INT bits by writing 1 */
+        _USB_Int_Flag.VALUE |= pending;
 
-    if (_USB_Int_Flag.BITS.BRESET) {
-        _USB_Int_Flag.BITS.BRESET = 0;
-        if (_USB_Int_Flag.BITS.HS_STAT) {
-            _USB_Int_Flag.BITS.HS_STAT = 0;
-            _USB_Kernel_Flag.VALUE &= 0xFF7FFFFFu;  /* FULL_SPEED */
-        } else {
-            _USB_Kernel_Flag.VALUE |= 0x00800000u;  /* HIGH_SPEED */
+        if (_USB_Int_Flag.BITS.BRESET) {
+            _USB_Int_Flag.BITS.BRESET = 0;
+            _USB_Kernel_Flag.VALUE |= 0x4000u;  /* Bus_Reset flag (USB_ISR parity) */
+            if (_USB_Int_Flag.BITS.HS_STAT) {
+                _USB_Int_Flag.BITS.HS_STAT = 0;
+                _USB_Kernel_Flag.VALUE &= 0xFF7FFFFFu;  /* HS_FS_State=0: HIGH_SPEED */
+            } else {
+                _USB_Kernel_Flag.VALUE |= 0x00800000u;  /* HS_FS_State=1: FULL_SPEED */
+            }
+            USB_INTs_Setup();
+        } else if (_USB_Int_Flag.BITS.VBUS) {
+            _USB_Int_Flag.BITS.VBUS = 0;
+            D14_Cntrl_Reg.D14_MODE.BITS.SOFTCT = 1;
         }
-        USB_INTs_Setup();
-    } else if (_USB_Int_Flag.BITS.VBUS) {
-        _USB_Int_Flag.BITS.VBUS = 0;
-        D14_Cntrl_Reg.D14_MODE.BITS.SOFTCT = 1;
+        if (_USB_Int_Flag.BITS.RESUME)
+            _USB_Int_Flag.BITS.RESUME = 0;
+        if (_USB_Int_Flag.BITS.EP0SETUP || _USB_Int_Flag.BITS.SUSP)
+            USB_Debug_Mode();  /* EP0 SETUP + SUSP (chap_9.cpp) */
     }
-    USB_Debug_Mode();  /* EP0 SETUP + SUSP (chap_9.cpp) */
+    _bootflash_usb_in_poll = 0;
 }
 #endif
 
@@ -95,6 +110,12 @@ void DBGU_Init(int mr, int baud, unsigned int mck)
 extern "C" void WaitByTimerMks(int us)
 {
     if (us <= 0) return;
+#ifdef BOOTFLASH_STANDALONE
+    /* Service USB control requests (enumeration, bus reset, EP0 SETUP) during
+     * all delay loops, including piezo half-periods.  The reentrancy guard in
+     * bootflash_usb_poll() allows USB_Setup() to call WaitByTimerMks(1). */
+    bootflash_usb_poll();
+#endif
     AT91C_BASE_PMC->PMC_PCER = (1u << AT91C_ID_TC0);
     AT91PS_TC tc = AT91C_BASE_TC0;
     tc->TC_CCR = AT91C_TC_CLKDIS;       /* 2 */
@@ -111,12 +132,8 @@ extern "C" void WaitByTimerMks(int us)
 
 extern "C" void WaitByTimerMs(int ms)
 {
-    for (int i = 0; i < ms; i++) {
-#ifdef BOOTFLASH_STANDALONE
-        bootflash_usb_poll();  /* keep USB control requests alive during Axel F */
-#endif
+    for (int i = 0; i < ms; i++)
         WaitByTimerMks(1000);
-    }
 }
 
 /* Buzzer / LEDs latch on CS2 bus at 0x30040000 (16-bit strh).
@@ -452,7 +469,9 @@ extern "C" int main(void)
     _USB_Device_Request.wLength = 0;
 
     D14_WR32(D14_OFF_INT, 0xFFFFFFFFu); /* clear pending D14 status bits */
+#ifdef BOOTFLASH_STANDALONE
     Buzzer_Off();      /* ensure the piezo latch is off on cold boot */
+#endif
 
     LCD_Init();
 #ifdef BOOTFLASH_STANDALONE
@@ -465,6 +484,9 @@ extern "C" int main(void)
     LCD_Status("Axel F: OK");
 
     while (1) {
+#ifdef BOOTFLASH_STANDALONE
+        bootflash_usb_poll();   /* keep control endpoint alive while idle */
+#endif
         USB_ReceiveBuf_EP1RX_Parse();
     }
 }

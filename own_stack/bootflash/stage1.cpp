@@ -72,6 +72,10 @@ static void init_clocks(void)
     pmc->PMC_MCKR = 0x206u;
     while (!(pmc->PMC_SR & AT91C_PMC_MCKRDY)) { }
 
+    /* Disable watchdog and mask all AIC interrupts while Stage 1 runs. */
+    AT91C_BASE_WDTC->WDTC_WDMR = AT91C_WDTC_WDDIS;
+    AT91C_BASE_AIC->AIC_IDCR = 0xFFFFFFFFu;
+
     /* PIOA/B/C, SPI0, TC0, SDRAMC/EBI clocks. */
     pmc->PMC_PCER = (1u << AT91C_ID_PIOA) | (1u << AT91C_ID_PIOB) |
                     (1u << AT91C_ID_PIOC) | (1u << AT91C_ID_SPI0) |
