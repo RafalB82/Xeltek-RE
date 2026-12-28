@@ -169,6 +169,13 @@ extern "C" void stage1_main(void)
 {
     init_clocks();
     init_smc();
+
+    /* Stock Stage 1 writes 7 to the LED/buzzer latch at 0x30040000 right
+     * after SMC init (offset 0x8C0).  Its power-on default leaves piezo bit
+     * 0x08 asserted, which otherwise sounds as a factory-like startup beep
+     * until Stage 2 calls Buzzer_Off() after SDRAM init + Stage 2 copy. */
+    *(volatile WORD *)0x30040000u = 7u;
+
     init_sdram();
     init_spi0();
 #ifdef DIAG_BEEPS
