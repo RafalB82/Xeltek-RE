@@ -161,8 +161,17 @@
 //sbit ISP1581_CS = P1 ^ 2;
 //sbit ISP1581_RESET = P3 ^ 4;
 
+#ifdef BOOTFLASH_STANDALONE
+/* Standalone boot image services D14 by polling in the main loop/delay loops.
+ * Its low FIQ vector is a self-loop and no FIQ handler is installed, so never
+ * enable AIC source 0 (FIQ) here — doing so hangs the CPU on the first USB
+ * interrupt right after control request handling. */
+#define EA_DISABLE do { } while (0)
+#define EA_ENABLE  do { } while (0)
+#else
 #define EA_DISABLE ( AT91C_BASE_AIC->AIC_IDCR = 1 )
 #define EA_ENABLE ( AT91C_BASE_AIC->AIC_IECR = 1 )
+#endif
 
 // for old Evalkit
 /*

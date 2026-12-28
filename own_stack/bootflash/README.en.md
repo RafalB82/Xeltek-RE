@@ -12,11 +12,11 @@ runs it — **without needing `loader.bin` or a PC to boot**.
 |---|---|---|---|
 | ROM | internal 64 KB ROM | — | Reads first 8 words via DataFlash `0x0B`; vector 6 at `0x14` gives Stage 1 size (<16 KiB); loads it into SRAM0, remaps SRAM0 to `0x0`, jumps to `0x0` |
 | Stage 1 | `stage1_vectors.S` + `stage1.cpp`, linked @ `0x0` | 948 B | PMC/PLL (MCK ≈ 99.2 MHz), SDRAM (2× W9825G6KH-6), SPI0 on `PA0..PA3` / NPCS0, JEDEC check (`1F 26`), then reads Stage 2 via `0x0B` from packed address `0x2000` (page 8) into SDRAM `0x20000000` and jumps there |
-| Stage 2 | `../fw` compiled with `-DBOOTFLASH_STANDALONE`, linked @ `0x20000000` | 17,979 B | `LowLevelInit`, MMU, SMC CS0/CS2 timings, cold-boot ISP1582 (D14) init, LCD 20×4 banner, Axel F melody, USB command loop (`0x30`/`0x31`/`0x32`, etc.) |
+| Stage 2 | `../fw` compiled with `-DBOOTFLASH_STANDALONE`, linked @ `0x20000000` | 17,935 B | `LowLevelInit`, MMU, SMC CS0/CS2 timings, cold-boot ISP1582 (D14) init, LCD 20×4 banner, Axel F melody, USB command loop (`0x30`/`0x31`/`0x32`, etc.) |
 
 ### Full image layout (`SP611S_OWN_BOOTFLASH_528.BIN`, 2,162,688 B)
 - `0x0000..0x107F` (pages 0–7): Stage 1 + `0xFF` padding; vector 6 (`0x14`) = `948` (`0x3b4`).
-- `0x1080..0x56BA` (page 8+): Stage 2 (`17,979` B).
+- `0x1080..0x568E` (page 8+): Stage 2 (`17,935` B).
 - remainder: `0xFF` (erased DataFlash). OTP Security Register is **not** included.
 
 ## What appears on power-on
@@ -30,7 +30,7 @@ runs it — **without needing `loader.bin` or a PC to boot**.
 make -C own_stack/bootflash
 ```
 Outputs `out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN` (SHA-256
-`36df6752c1d1a3f55d31f04a99d80bb2074d4c2e6d9c52f8913a7f71b943fb4d`).
+`8bfff3f2d3c27330e79ff4fc4d6f163d024d53df613682258418654741495122`).
 The default USB-loaded `own_stack/fw/fw.bin` is unaffected (compiled without
 `-DBOOTFLASH_STANDALONE`, byte-identical to PR #7: `7f978578…130b`).
 

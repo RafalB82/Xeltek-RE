@@ -11,12 +11,13 @@
  * VBUS SoftConnect and EP0 SETUP requests while our main loop polls EP1RX.
  * Only compiled for the standalone AT45DB161E boot-flash image.
  *
- * Important: only control bits are consumed here (BRESET/SUSP/HS_STAT/VBUS/
- * EP0SETUP).  EP1RX/EP2RX bits must stay untouched in D14_INT because
- * proto.cpp ep1_receive() polls the hardware INT register directly; clearing
- * them here would silently drop an incoming USB command. */
-#define BOOTFLASH_USB_CTRL_MASK \
-    ((1u << 0) | (1u << 3) | (1u << 4) | (1u << 5) | (1u << 7) | (1u << 8))
+ * D14 bits consumed here mirror stock USB_ISR mask 0x3FDB9 but leave EP1RX
+ * (bit 12) and EP2RX (bit 14) untouched in hardware: proto.cpp polls those
+ * bits directly via ep1_receive()/ep2_receive_*(), so clearing them here
+ * would silently drop an incoming USB command.  EP0RX/EP0TX and TX bits are
+ * accumulated/cleared here like stock so control transfer state stays sane. */
+#define BOOTFLASH_USB_INT_MASK \
+    (0x3FDB9u & ~((1u << 12) | (1u << 14)))
 
 static BYTE _bootflash_usb_ready = 0;
 static BYTE _bootflash_usb_in_poll = 0;
@@ -26,29 +27,33 @@ static void bootflash_usb_poll(void)
     if (!_bootflash_usb_ready || _bootflash_usb_in_poll) return;
     _bootflash_usb_in_poll = 1;
     D14_Cntrl_Reg.D14_UNLOCK_DEVICE = 0xAA37u;
-    WORD pending = (WORD)(D14_Cntrl_Reg.D14_INT.VALUE & BOOTFLASH_USB_CTRL_MASK);
+
+    DWORD pending = D14_Cntrl_Reg.D14_INT.VALUE & BOOTFLASH_USB_INT_MASK;
     if (pending) {
         D14_Cntrl_Reg.D14_INT.VALUE = pending;  /* ISP1582 clears INT bits by writing 1 */
         _USB_Int_Flag.VALUE |= pending;
+    }
 
-        if (_USB_Int_Flag.BITS.BRESET) {
-            _USB_Int_Flag.BITS.BRESET = 0;
-            _USB_Kernel_Flag.VALUE |= 0x4000u;  /* Bus_Reset flag (USB_ISR parity) */
-            if (_USB_Int_Flag.BITS.HS_STAT) {
-                _USB_Int_Flag.BITS.HS_STAT = 0;
-                _USB_Kernel_Flag.VALUE &= 0xFF7FFFFFu;  /* HS_FS_State=0: HIGH_SPEED */
-            } else {
-                _USB_Kernel_Flag.VALUE |= 0x00800000u;  /* HS_FS_State=1: FULL_SPEED */
-            }
-            USB_INTs_Setup();
-        } else if (_USB_Int_Flag.BITS.VBUS) {
-            _USB_Int_Flag.BITS.VBUS = 0;
-            D14_Cntrl_Reg.D14_MODE.BITS.SOFTCT = 1;
+    if (_USB_Int_Flag.BITS.BRESET) {
+        _USB_Int_Flag.BITS.BRESET = 0;
+        _USB_Kernel_Flag.VALUE |= 0x4000u;  /* Bus_Reset flag (USB_ISR parity) */
+        if (_USB_Int_Flag.BITS.HS_STAT) {
+            _USB_Int_Flag.BITS.HS_STAT = 0;
+            _USB_Kernel_Flag.VALUE &= 0xFF7FFFFFu;  /* HS_FS_State=0: HIGH_SPEED */
+        } else {
+            _USB_Kernel_Flag.VALUE |= 0x00800000u;  /* HS_FS_State=1: FULL_SPEED */
         }
-        if (_USB_Int_Flag.BITS.RESUME)
-            _USB_Int_Flag.BITS.RESUME = 0;
-        if (_USB_Int_Flag.BITS.EP0SETUP || _USB_Int_Flag.BITS.SUSP)
-            USB_Debug_Mode();  /* EP0 SETUP + SUSP (chap_9.cpp) */
+        USB_INTs_Setup();
+    } else if (_USB_Int_Flag.BITS.VBUS) {
+        _USB_Int_Flag.BITS.VBUS = 0;
+        D14_Cntrl_Reg.D14_MODE.BITS.SOFTCT = 1;
+    }
+
+    /* Service control requests/flags even if they were latched into
+     * _USB_Int_Flag by the wait loops rather than read from D14 here. */
+    if (_USB_Int_Flag.BITS.EP0SETUP || _USB_Int_Flag.BITS.SUSP ||
+        _USB_Int_Flag.BITS.RESUME || _USB_Int_Flag.BITS.HS_STAT) {
+        USB_Debug_Mode();
     }
     _bootflash_usb_in_poll = 0;
 }
