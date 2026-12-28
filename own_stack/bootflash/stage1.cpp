@@ -156,6 +156,12 @@ static void beep_pulses(int n)
 
 static void init_smc(void)
 {
+    /* Route EBI control pins PC11/PC13 to peripheral A before touching CS2
+     * (same pins configured by stock Stage 1 / Stage 2 LowLevelInit). */
+    AT91C_BASE_PIOC->PIO_PDR = (1u << 11) | (1u << 13);
+    AT91C_BASE_PIOC->PIO_ABSR &= ~((1u << 11) | (1u << 13));
+    AT91C_BASE_PIOC->PIO_PPUER |= (1u << 13);
+
     /* Stock SP611S Stage 1 SMC CS0 (ISP1582) and CS2 (LCD/DAC/AE81) timings,
      * verified from resident flash offset 0x488. */
     volatile DWORD *smc = (volatile DWORD *)0xFFFFEC00u;

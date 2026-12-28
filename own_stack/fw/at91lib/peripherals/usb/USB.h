@@ -21,7 +21,18 @@
 #define SWAP(x)    ((((x) & 0xFF) << 8) | (((x) >> 8) & 0xFF))
 #define CONFIG_LENGTH ( sizeof(CONFIGURATION_DESCRIPTOR) + ( INTERFACE_NO * sizeof( INTERFACE_DESCRIPTOR ) ) + ( ENDPT_NUMBER * sizeof( ENDPOINT_DESCRIPTOR ) ) )
 
-typedef struct
+/* USB descriptors are byte-packed on the wire.  The original ZLG structs
+ * assumed a compiler without trailing struct padding; GCC pads the WORD
+ * fields, making sizeof(CONFIGURATION_DESCRIPTOR)=10, sizeof(ENDPOINT)=8
+ * and CONFIG_LENGTH=67 (malformed: stock uses 9/7 and 60).  Pack descriptors
+ * in the standalone boot build (loader-loaded firmware keeps old code). */
+#ifdef BOOTFLASH_STANDALONE
+#define USB_DESC_PACKED __attribute__((packed))
+#else
+#define USB_DESC_PACKED
+#endif
+
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength;
 	BYTE bDescriptorType;
@@ -40,7 +51,7 @@ typedef struct
 
 } DEVICE_DESCRIPTOR;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength; //length of HS Device Descriptor
 	BYTE bQualifier;  //HS Device Qualifier Type
@@ -54,7 +65,7 @@ typedef struct
 
 } HS_DEVICE_QUALIFIER;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength;
 	BYTE bDescriptorType;
@@ -67,7 +78,7 @@ typedef struct
 
 } CONFIGURATION_DESCRIPTOR;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength; //length of other speed configuration descriptor
 	BYTE bDescriptorType; //Other speed configuration Type
@@ -80,7 +91,7 @@ typedef struct
 
 }OTHER_SPEED_CONFIG_DESCRIPTOR;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength;
 	BYTE bDescriptorType;
@@ -93,7 +104,7 @@ typedef struct
 	BYTE iInterface;
 } INTERFACE_DESCRIPTOR;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength;
 	BYTE bDescriptorType;
@@ -104,7 +115,7 @@ typedef struct
 
 } ENDPOINT_DESCRIPTOR;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength;
 	BYTE bDescriptorType;
@@ -112,7 +123,7 @@ typedef struct
 
 } STRING_ID;
 
-typedef struct
+typedef struct USB_DESC_PACKED
 {
 	BYTE bLength;
 	BYTE bDescriptorType;

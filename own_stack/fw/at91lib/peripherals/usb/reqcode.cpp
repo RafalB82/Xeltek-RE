@@ -209,7 +209,11 @@ const ENDPOINT_DESCRIPTOR USB_HS_Bulk_Out_Descriptor[] =
 	0x05, //Standard Endpoint Type
 	0x81,  //Set Bulk endpoint to 1 for ATAPI mode
 	0x02, //Endpoint Characteristic
+#ifdef BOOTFLASH_STANDALONE
+	0x0040, //Endpoint Max Packet Size (EP1 is 64 B)
+#else
 	0x0200, //Endpoint Max Packet Size
+#endif
 	0x00 //Interval for Polling Endpoint for data transfer
 };
 
@@ -220,7 +224,11 @@ const ENDPOINT_DESCRIPTOR USB_HS_Bulk_In_Descriptor[] =
 	0x05, //Standard Endpoint Type
 	0x01,  //Set Bulk endpoint to 1 for ATAPI mode
 	0x02, //Endpoint Characteristic
+#ifdef BOOTFLASH_STANDALONE
+	0x0040, //Endpoint Max Packet Size (EP1 is 64 B)
+#else
 	0x0200, //Endpoint Max Packet Size
+#endif
 	0x00 //Interval for Polling Endpoint for data transfer
 };
 
