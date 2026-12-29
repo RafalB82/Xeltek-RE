@@ -42,8 +42,12 @@ all: build/stage1.bin build/stage2.bin ../../out/own_bootflash/SP611S_OWN_BOOTFL
 build:
 	mkdir -p build
 
+# SPI_ENABLE_WRITE adds cmd 0x30 subcmd 2 (in-circuit AT45DB161E page program) so
+# that once a standalone image boots with working USB, subsequent bootflash
+# iterations can be programmed in-circuit over USB (program_bootflash.py --force)
+# instead of desoldering U8 for a T48 reflash.
 build/%.o: %.cpp ../fw/common.h ../fw/main.h | build
-	$(CXX) $(CXXFLAGS) -DBOOTFLASH_STANDALONE -c $< -o $@
+	$(CXX) $(CXXFLAGS) -DBOOTFLASH_STANDALONE -DSPI_ENABLE_WRITE -c $< -o $@
 
 build/%.o: %.S | build
 	$(CC) $(ASFLAGS) -c $< -o $@

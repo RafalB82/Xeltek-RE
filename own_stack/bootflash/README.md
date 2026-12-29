@@ -11,11 +11,11 @@ Axel F) do SDRAM i uruchamia go — **bez potrzeby wgrywania `loader.bin` ani ud
 |---|---|---|---|
 | ROM | wewn. ROM 64 KB | — | Czyta pierwsze 8 słów komendą DataFlash `0x0B`; wektor 6 pod `0x14` podaje rozmiar Stage 1 (<16 KiB); ładuje go do SRAM0, robi remap SRAM0 na `0x0` i skacze na `0x0` |
 | Stage 1 | `stage1_vectors.S` + `stage1.cpp`, linkowany @ `0x0` | 996 B | PMC/PLL (MCK ≈ 99,2 MHz), SDRAM (2× W9825G6KH-6), SPI0 na `PA0..PA3`/NPCS0, kontrola JEDEC (`1F 26`), potem odczyt Stage 2 komendą `0x0B` z adresu packed `0x2000` (strona 8) do SDRAM `0x20000000` i skok tam |
-| Stage 2 | `../fw` z `-DBOOTFLASH_STANDALONE`, linkowany @ `0x20000000` | 17 947 B | `LowLevelInit`, MMU, timingu SMC CS0/CS2, inicjalizacja ISP1582 (D14) na zimno, napisy LCD 20×4, melodia Axel F i pętla komend USB (`0x30`/`0x31`/`0x32` itd.) |
+| Stage 2 | `../fw` z `-DBOOTFLASH_STANDALONE -DSPI_ENABLE_WRITE`, linkowany @ `0x20000000` | 18 375 B | `LowLevelInit`, MMU, timingu SMC CS0/CS2, inicjalizacja ISP1582 (D14) na zimno, napisy LCD 20×4, melodia Axel F i pętla komend USB (`0x30`/`0x31`/`0x32` itd.) |
 
 ### Układ pełnego obrazu (`SP611S_OWN_BOOTFLASH_528.BIN`, 2 162 688 B)
 - `0x0000..0x107F` (strony 0–7): Stage 1 + wypełnienie `0xFF`; wektor 6 (`0x14`) = `996` (`0x3e4`).
-- `0x1080..0x569A` (strona 8+): Stage 2 (`17 947` B).
+- `0x1080..0x5846` (strony 8–42): Stage 2 (`18 375` B; zapis in-circuit strony `0..42`).
 - reszta: `0xFF` (skasowany DataFlash). Rejestr OTP Security Register **nie jest** uwzględniony.
 
 ## Co widać po włączeniu zasilania
@@ -29,7 +29,7 @@ Axel F) do SDRAM i uruchamia go — **bez potrzeby wgrywania `loader.bin` ani ud
 make -C own_stack/bootflash
 ```
 Wynik: `out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN` (SHA-256
-`6eb04d7ad093c2657f3d64a88fc499893b102238e7ce17bcf8a0520ef3010e83`).
+`5c0d10a5f44acab8404f0c3a515bdce546cd239bc6e96f8bba2b76d9f1254385`).
 Domyślny obraz wgrywany po USB (`own_stack/fw/fw.bin`) pozostaje bez zmian (bez flagi
 `-DBOOTFLASH_STANDALONE`, bajt w bajt identyczny jak po PR #7: `7f978578…130b`).
 
@@ -61,9 +61,23 @@ niezabezpieczony, tryb 528 B), opcjonalnie porównuje strony stockowe i zapisuje
 najpierw strony Stage 2, potem Stage 1. Każda strona jest odczytywana ponownie
 komendą `0xD2`, a końcowy SHA-256 obejmuje wszystkie zapisane strony. Programowane
 są tylko strony zawierające dane obrazu (`0..n_pages-1`); pozostałe strony pozostają
-bez zmian. Samodzielny Stage 2 w tym obrazie jest zbudowany bez
-`SPI_ENABLE_WRITE`, więc po jego uruchomieniu zapis in-circuit wymaga ponownego
-załadowania stockowego firmware/loadera albo zewnętrznego programowania T48.
+bez zmian.
+
+### Aktualizacja uruchomionego obrazu samodzielnego bez T48 (po USB)
+
+Stage 2 tego obrazu jest zbudowany z `SPI_ENABLE_WRITE` (`cmd 0x30` subcmd 2).
+Jeśli wystartuje i jego USB działa poprawnie, kolejne obrazy można zapisywać
+**bezpośrednio do działającego Stage 2 przez USB** (bez uploadu `loader.bin` i bez
+pre-checku stocka, bo strony nie są już stockowe; flaga `--force`):
+
+```bash
+sudo env PYTHONPATH=/tmp/sp611probe/pylib python3 tools/program_bootflash.py \
+  --no-boot --force --root /tmp/sp611probe \
+  --fw own_stack/fw/fw_write.bin \
+  --image /sciezka/do/kolejnego_SP611S_OWN_BOOTFLASH_528.BIN
+```
+Jeśli któraś kolejna wersja całkowicie zepsuje USB, odzyskanie ponownie przez T48
+(stock albo od razu nowy obraz w U8).
 
 ## Stan i ostrzeżenie o odzyskiwaniu
 - **Zbudowany i zweryfikowany statycznie** (format wektorów, rozmiar Stage 1 < 16 KiB,

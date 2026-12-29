@@ -12,11 +12,11 @@ runs it — **without needing `loader.bin` or a PC to boot**.
 |---|---|---|---|
 | ROM | internal 64 KB ROM | — | Reads first 8 words via DataFlash `0x0B`; vector 6 at `0x14` gives Stage 1 size (<16 KiB); loads it into SRAM0, remaps SRAM0 to `0x0`, jumps to `0x0` |
 | Stage 1 | `stage1_vectors.S` + `stage1.cpp`, linked @ `0x0` | 996 B | PMC/PLL (MCK ≈ 99.2 MHz), SDRAM (2× W9825G6KH-6), SPI0 on `PA0..PA3` / NPCS0, JEDEC check (`1F 26`), then reads Stage 2 via `0x0B` from packed address `0x2000` (page 8) into SDRAM `0x20000000` and jumps there |
-| Stage 2 | `../fw` compiled with `-DBOOTFLASH_STANDALONE`, linked @ `0x20000000` | 17,947 B | `LowLevelInit`, MMU, SMC CS0/CS2 timings, cold-boot ISP1582 (D14) init, LCD 20×4 banner, Axel F melody, USB command loop (`0x30`/`0x31`/`0x32`, etc.) |
+| Stage 2 | `../fw` compiled with `-DBOOTFLASH_STANDALONE -DSPI_ENABLE_WRITE`, linked @ `0x20000000` | 18,375 B | `LowLevelInit`, MMU, SMC CS0/CS2 timings, cold-boot ISP1582 (D14) init, LCD 20×4 banner, Axel F melody, USB command loop (`0x30`/`0x31`/`0x32`, etc.) |
 
 ### Full image layout (`SP611S_OWN_BOOTFLASH_528.BIN`, 2,162,688 B)
 - `0x0000..0x107F` (pages 0–7): Stage 1 + `0xFF` padding; vector 6 (`0x14`) = `996` (`0x3e4`).
-- `0x1080..0x569A` (page 8+): Stage 2 (`17,947` B).
+- `0x1080..0x5846` (pages 8–42): Stage 2 (`18,375` B, pages `0..42` written in-circuit).
 - remainder: `0xFF` (erased DataFlash). OTP Security Register is **not** included.
 
 ## What appears on power-on
@@ -30,7 +30,7 @@ runs it — **without needing `loader.bin` or a PC to boot**.
 make -C own_stack/bootflash
 ```
 Outputs `out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN` (SHA-256
-`6eb04d7ad093c2657f3d64a88fc499893b102238e7ce17bcf8a0520ef3010e83`).
+`5c0d10a5f44acab8404f0c3a515bdce546cd239bc6e96f8bba2b76d9f1254385`).
 The default USB-loaded `own_stack/fw/fw.bin` is unaffected (compiled without
 `-DBOOTFLASH_STANDALONE`, byte-identical to PR #7: `7f978578…130b`).
 
@@ -61,10 +61,23 @@ read-only firmware, then checks JEDEC `1F 26`, status (ready, unprotected,
 528-byte mode), optional stock-page pre-check, and writes Stage 2 pages before
 Stage 1 pages. Every page is read back with `0xD2` and the final SHA-256 covers
 all written pages. Only pages containing image data (`0..n_pages-1`) are
-programmed; the remaining pages are left unchanged. The standalone Stage 2 in
-this image is built without `SPI_ENABLE_WRITE`, so after booting it in-circuit
-writing requires loading the stock firmware/loader again or T48 external
-programming.
+programmed; the remaining pages are left unchanged.
+
+### Updating a booted standalone image without T48 (self-update over USB)
+
+This standalone Stage 2 is built with `SPI_ENABLE_WRITE` (`cmd 0x30` subcmd 2).
+If it boots and enumerates USB with working commands, subsequent boot-flash
+images can be written **directly to the running Stage 2 over USB** (no
+`loader.bin` upload, no stock pre-check since pages are not stock anymore):
+
+```bash
+sudo env PYTHONPATH=/tmp/sp611probe/pylib python3 tools/program_bootflash.py \
+  --no-boot --force --root /tmp/sp611probe \
+  --fw own_stack/fw/fw_write.bin \
+  --image /path/to/next_SP611S_OWN_BOOTFLASH_528.BIN
+```
+If a future test image breaks USB completely, recover once with T48 (stock or the
+new image directly in U8).
 
 ## Status and recovery warning
 - **Built and statically verified** (vector format, Stage 1 size < 16 KiB, JEDEC/packed
