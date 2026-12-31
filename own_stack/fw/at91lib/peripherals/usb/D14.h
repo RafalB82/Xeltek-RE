@@ -600,6 +600,39 @@ typedef struct alignas(4)
 
 
 #define D14_Cntrl_Reg (*(volatile D14_CNTRL_REG *)0x10000000u)
+
+/* ISP1582 sits on a 16-bit EBI bus on SP611S: 8-bit registers (ADDRESS,
+ * INT_CONFIG, CONTROL_FUNCTION, ENDPT_INDEX) and the chip ID must be accessed
+ * as 16/32-bit words (stock firmware uses strh / 32-bit read).  The ZLG
+ * struct fields are BYTE, so plain assignments compile to strb (ignored by
+ * the hardware).  In the standalone boot image use explicit wide accesses;
+ * the normal loader-loaded firmware keeps the previous expressions (its USB
+ * state is inherited from loader.bin and these paths are not used). */
+#ifdef BOOTFLASH_STANDALONE
+#define D14_SET_EPINDEX(v)        D14_WR16(D14_OFF_EPINDEX, (WORD)(v))
+#define D14_SET_CTRL_FUNC(v)      D14_WR16(D14_OFF_CTRLFUNC, (WORD)(v))
+#define D14_SET_INTCFG(v)         D14_WR16(D14_OFF_INTCFG, (WORD)(v))
+#define D14_SET_ADDRESS_DEVEN(v)  D14_WR16(D14_OFF_ADDRESS, (WORD)(v))
+#define D14_SET_ADDRESS_ADDR(v)   D14_WR16(D14_OFF_ADDRESS, (WORD)(0xFF80u | (BYTE)(v)))
+#define D14_CTRL_UPDATE(clr, set) do { \
+    WORD _d14_ctl = D14_RD16(D14_OFF_CTRLFUNC); \
+    _d14_ctl = (WORD)((_d14_ctl & ~(WORD)(clr)) | (WORD)(set)); \
+    D14_WR16(D14_OFF_CTRLFUNC, _d14_ctl); \
+} while (0)
+#define D14_CTRL_STALL_SET(v)  D14_CTRL_UPDATE(0x01u, (v) ? 0x01u : 0x00u)
+#define D14_CTRL_STATUS_SET(v) D14_CTRL_UPDATE(0x02u, (v) ? 0x02u : 0x00u)
+#define D14_CHIP_ID_OK() (((D14_RD32(0x70u) >> 8) & 0xFFFFu) == 0x1582u)
+#else
+#define D14_SET_EPINDEX(v)        (D14_Cntrl_Reg.D14_ENDPT_INDEX = (BYTE)(v))
+#define D14_SET_CTRL_FUNC(v)      (D14_Cntrl_Reg.D14_CONTROL_FUNCTION.VALUE = (BYTE)(v))
+#define D14_SET_INTCFG(v)         (D14_Cntrl_Reg.D14_INT_CONFIG.VALUE = (BYTE)(v))
+#define D14_SET_ADDRESS_DEVEN(v)  (D14_Cntrl_Reg.D14_ADDRESS.VALUE = (BYTE)(v))
+#define D14_SET_ADDRESS_ADDR(v)   (D14_Cntrl_Reg.D14_ADDRESS.BITS.DEVADDR = (v))
+#define D14_CTRL_STALL_SET(v)     (D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = (v))
+#define D14_CTRL_STATUS_SET(v)    (D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STATUS = (v))
+#define D14_CHIP_ID_OK() (D14_Cntrl_Reg.D14_CHIP_ID_MBYTE == 0x82 && D14_Cntrl_Reg.D14_CHIP_ID_MSB == 0x15)
+#endif
+
 extern KERNEL _USB_Kernel_Flag;
 extern USB_DEVICE _USB_Device;
 extern USB_INTERRUPT _USB_Int_Flag;

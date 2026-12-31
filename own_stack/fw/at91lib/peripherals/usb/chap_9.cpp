@@ -113,8 +113,8 @@ void USB_Debug_Mode()
 
 void USB_Set_EndpIndex_ControlFunc( eUSB_ENDP endpIndex, BYTE controlFunc )
 {
-  D14_Cntrl_Reg.D14_ENDPT_INDEX = (BYTE)endpIndex;
-  D14_Cntrl_Reg.D14_CONTROL_FUNCTION.VALUE = controlFunc;
+  D14_SET_EPINDEX((BYTE)endpIndex);
+  D14_SET_CTRL_FUNC(controlFunc);
 }
 
 void USB_Vendor_Specific_Command()
@@ -128,7 +128,7 @@ void USB_Vendor_Specific_Command()
 				if( _USB_Device_Request.wLength == 1 )
 				{
 					//select endpoint
-					D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+					D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 
 					//set the data length to 1 byte
 					D14_Cntrl_Reg.D14_BUFFER_LENGTH = 1;
@@ -147,7 +147,7 @@ void USB_Vendor_Specific_Command()
 				//Out Token Ack detected
 				USB_wait_ep0rx();
 
-				D14_Cntrl_Reg.D14_ENDPT_INDEX = 0;
+				D14_SET_EPINDEX(0);
 
 				//
 				FileSize.Size.Address[0] = D14_Cntrl_Reg.D14_DATA_PORT;
@@ -175,8 +175,8 @@ void USB_Vendor_Specific_Command()
 				}
 				else if( _USB_Device_Request.bmRequestType == 0x40 )
 				{
-					D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0RX;
-					D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+					D14_SET_EPINDEX(eUSB_ENDP_EP0RX);
+					D14_CTRL_STALL_SET(1);
 
 					while( !_USB_Int_Flag.BITS.EP0SETUP )
 					{
@@ -271,7 +271,7 @@ void USB_Setup()
 
 	_USB_Kernel_Flag.BITS.Bus_Reset = 0;				// Clear bus reset flag
 
-	D14_Cntrl_Reg.D14_ENDPT_INDEX = 0x20;				// Select endpoint 0 SETUP buffer
+	D14_SET_EPINDEX(0x20);				// Select endpoint 0 SETUP buffer
 
   WaitByTimerMks( 1 );
 
@@ -492,7 +492,7 @@ void USB_get_descriptor()
 			_Temp = 0;
 			if( ( _USB_Device_Request.wValue & 0x00ff ) > 0x0001 )
 			{
-				D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+				D14_CTRL_STALL_SET(1);
 				while( !_USB_Int_Flag.BITS.EP0SETUP )
 				{
 					// Read ISP1582 interrupt register
@@ -630,8 +630,8 @@ void USB_get_descriptor()
 
 		default:
 		{
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
-			D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+			D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
+			D14_CTRL_STALL_SET(1);
 			while( !_USB_Int_Flag.BITS.EP0SETUP )
 			{
 				// Read ISP1582 interrupt register
@@ -651,16 +651,31 @@ void USB_get_descriptor()
 	if( bufIndex )
 	{
 		// Select the endpoint number
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 
 		D14_Cntrl_Reg.D14_BUFFER_LENGTH = bufIndex;
 
+#ifdef BOOTFLASH_STANDALONE
+		/* Send exactly ceil(bufIndex/2) words.  The old unconditional
+		 * bufIndex++ made even-length descriptors (e.g. the 18-byte device
+		 * descriptor) write one extra word into EP0TX.  The ISP1582 kept it,
+		 * so the next control IN (9-byte config header) was shifted by two
+		 * stale bytes and Linux rejected it with -ENODATA (-61). */
+		BYTE sendBytes = (BYTE)(bufIndex + (bufIndex & 1));
+		if (bufIndex & 1)
+			buf[bufIndex] = 0;
+		for (i = 0; i < sendBytes; i += 2)
+		{
+			D14_Cntrl_Reg.D14_DATA_PORT = *(WORD*)&buf[i];
+		}
+#else
 		bufIndex++;																// in case of bufIndex is odd
 
 		for( i=0; i<bufIndex; i+=2 )
 		{
 			D14_Cntrl_Reg.D14_DATA_PORT = *(WORD*)&buf[i];
 		}
+#endif
 
 		USB_wait_ep0tx();
 		USB_ep0out_ack();
@@ -671,7 +686,7 @@ void USB_get_descriptor()
 void USB_set_address()
 {
 	_USB_Int_Flag.BITS.EP0RX = 0;
-	D14_Cntrl_Reg.D14_ADDRESS.BITS.DEVADDR = ( _USB_Device_Request.wValue >> 8 );
+	D14_SET_ADDRESS_ADDR(( _USB_Device_Request.wValue >> 8 ));
 	
 	// State Response
 	USB_ep0in_ack();
@@ -695,8 +710,8 @@ void USB_set_config()
 	}
 	else
 	{
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
-		D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
+		D14_CTRL_STALL_SET(1);
 
 		while( !_USB_Int_Flag.BITS.EP0SETUP )
 		{
@@ -715,7 +730,7 @@ void USB_set_config()
 
 void USB_get_config()
 {
-	D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+	D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 	D14_Cntrl_Reg.D14_BUFFER_LENGTH = 1;
 	D14_Cntrl_Reg.D14_DATA_PORT = _USB_Device_Config_Value;
 
@@ -733,58 +748,58 @@ void USB_clear_feature()
 		switch( _USB_Device_Request.wIndex )
 		{
 		case  0x8000:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+			D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 			break;
 		case  0x0000:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0RX;
+			D14_SET_EPINDEX(eUSB_ENDP_EP0RX);
 			break;
 		case  0x8100:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 3;
+			D14_SET_EPINDEX(3);
 			break;
 		case  0x0100:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 2;
+			D14_SET_EPINDEX(2);
 			break;
 		case  0x8200:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 5;
+			D14_SET_EPINDEX(5);
 			break;
 		case  0x0200:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 4;
+			D14_SET_EPINDEX(4);
 			break;
 		case  0x8300:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 7;
+			D14_SET_EPINDEX(7);
 			break;
 		case  0x0300:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 6;
+			D14_SET_EPINDEX(6);
 			break;
 		case  0x8400:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 9;
+			D14_SET_EPINDEX(9);
 			break;
 		case  0x0400:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 8;
+			D14_SET_EPINDEX(8);
 			break;
 		case  0x8500:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 11;
+			D14_SET_EPINDEX(11);
 			break;
 		case  0x0500:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 10;
+			D14_SET_EPINDEX(10);
 			break;
 		case  0x8600:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 13;
+			D14_SET_EPINDEX(13);
 			break;
 		case  0x0600:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 12;
+			D14_SET_EPINDEX(12);
 			break;
 		case  0x8700:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 15;
+			D14_SET_EPINDEX(15);
 			break;
 		case  0x0700:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 14;
+			D14_SET_EPINDEX(14);
 			break;
 		default:
 			break;
 		}
 
-		D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 0;
+		D14_CTRL_STALL_SET(0);
 		_USB_Kernel_Flag.BITS.Endpt_Stall = 0;
 		D14_Cntrl_Reg.D14_ENDPT_TYPE.BITS.ENABLE = OFF; //disable FIFO
 		D14_Cntrl_Reg.D14_ENDPT_TYPE.BITS.ENABLE = ON; //disable FIFO
@@ -798,8 +813,8 @@ void USB_clear_feature()
 	}
 	else
 	{
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
-		D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
+		D14_CTRL_STALL_SET(1);
 		while( !_USB_Int_Flag.BITS.EP0SETUP )
 		{
 			//读取ISP1582中断寄存器
@@ -818,7 +833,7 @@ void USB_get_status()
 	if( _USB_Device_Request.bmRequestType == 0x80 )
 	{
 		//端点0IN返回0x01,0x00两字节
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 		D14_Cntrl_Reg.D14_BUFFER_LENGTH = 2;
 		D14_Cntrl_Reg.D14_DATA_PORT = 1;
 
@@ -830,7 +845,7 @@ void USB_get_status()
 	if( _USB_Device_Request.bmRequestType == 0x81 )
 	{
 		//端点0IN返回0x00,0x00两字节
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 		D14_Cntrl_Reg.D14_BUFFER_LENGTH = 2;
 		D14_Cntrl_Reg.D14_DATA_PORT = 0;
 
@@ -841,7 +856,7 @@ void USB_get_status()
 	if( _USB_Device_Request.bmRequestType == 0x82 )
 	{
 		_Temp = _USB_Device.BITS.Halt;
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
 		D14_Cntrl_Reg.D14_BUFFER_LENGTH = 2;
 		D14_Cntrl_Reg.D14_DATA_PORT = _Temp;
 
@@ -861,58 +876,58 @@ void USB_set_feature()
 		switch( _USB_Device_Request.wIndex )
 		{
 		case  0x8000:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 1;
+			D14_SET_EPINDEX(1);
 			break;
 		case  0x0000:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 0;
+			D14_SET_EPINDEX(0);
 			break;
 		case  0x8100:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 3;
+			D14_SET_EPINDEX(3);
 			break;
 		case  0x0100:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 2;
+			D14_SET_EPINDEX(2);
 			break;
 		case  0x8200:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 5;
+			D14_SET_EPINDEX(5);
 			break;
 		case  0x0200:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 4;
+			D14_SET_EPINDEX(4);
 			break;
 		case  0x8300:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 7;
+			D14_SET_EPINDEX(7);
 			break;
 		case  0x0300:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 6;
+			D14_SET_EPINDEX(6);
 			break;
 		case  0x8400:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 9;
+			D14_SET_EPINDEX(9);
 			break;
 		case  0x0400:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 8;
+			D14_SET_EPINDEX(8);
 			break;
 		case  0x8500:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 11;
+			D14_SET_EPINDEX(11);
 			break;
 		case  0x0500:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 10;
+			D14_SET_EPINDEX(10);
 			break;
 		case  0x8600:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 13;
+			D14_SET_EPINDEX(13);
 			break;
 		case  0x0600:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 12;
+			D14_SET_EPINDEX(12);
 			break;
 		case  0x8700:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 15;
+			D14_SET_EPINDEX(15);
 			break;
 		case  0x0700:
-			D14_Cntrl_Reg.D14_ENDPT_INDEX = 14;
+			D14_SET_EPINDEX(14);
 			break;
 		default:
 			break;
 		}
 
-		D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+		D14_CTRL_STALL_SET(1);
 		_USB_Kernel_Flag.BITS.Endpt_Stall = 1;
 		D14_Cntrl_Reg.D14_ENDPT_TYPE.BITS.ENABLE = OFF; //disable FIFO
 																										//D14_Cntrl_Reg.D14_ENDPT_TYPE.BITS.ENABLE = ON; //disable FIFO
@@ -926,8 +941,8 @@ void USB_set_feature()
 	}
 	else
 	{
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
-		D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+		D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
+		D14_CTRL_STALL_SET(1);
 		while( !_USB_Int_Flag.BITS.EP0SETUP )
 		{
 			//读取ISP1582中断寄存器
@@ -947,7 +962,7 @@ void USB_get_interface()
 {
 	if( _USB_Device_Request.wValue != 0 )
 	{
-		D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STALL = 1;
+		D14_CTRL_STALL_SET(1);
 
 		while( !_USB_Int_Flag.BITS.EP0SETUP )
 		{
@@ -962,7 +977,7 @@ void USB_get_interface()
 	}
 	else
 	{
-		D14_Cntrl_Reg.D14_ENDPT_INDEX = 1;
+		D14_SET_EPINDEX(1);
 		D14_Cntrl_Reg.D14_BUFFER_LENGTH = 1;
 
 		if( !_USB_Device.BITS.Alter_Interface )
@@ -993,8 +1008,8 @@ void USB_set_interface()
 //端点0IN状态响应
 void USB_ep0in_ack()
 {
-	D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0TX;
-	D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STATUS = 1;
+	D14_SET_EPINDEX(eUSB_ENDP_EP0TX);
+	D14_CTRL_STATUS_SET(1);
 	//wait_ep0tx();
 }
 
@@ -1021,8 +1036,8 @@ void USB_ep0out_ack()
 {
 	//设置状态响应
 	//acknowledge status stage
-	D14_Cntrl_Reg.D14_ENDPT_INDEX = eUSB_ENDP_EP0RX;
-	D14_Cntrl_Reg.D14_CONTROL_FUNCTION.BITS.STATUS = 1;
+	D14_SET_EPINDEX(eUSB_ENDP_EP0RX);
+	D14_CTRL_STATUS_SET(1);
 	// D14_Cntrl_Reg.D14_CONTROL_FUNCTION.VALUE = 2;
 	//wait_ep0rx();
 }

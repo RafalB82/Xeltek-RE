@@ -6,6 +6,59 @@
 #include "usb_init.h"
 #include "melody_data.h"
 
+#ifdef BOOTFLASH_STANDALONE
+/* Cold-boot ISP1582 (D14) control handling without FIQ: service bus reset,
+ * VBUS SoftConnect and EP0 SETUP requests while our main loop polls EP1RX.
+ * Only compiled for the standalone AT45DB161E boot-flash image.
+ *
+ * D14 bits consumed here mirror stock USB_ISR mask 0x3FDB9 but leave EP1RX
+ * (bit 12) and EP2RX (bit 14) untouched in hardware: proto.cpp polls those
+ * bits directly via ep1_receive()/ep2_receive_*(), so clearing them here
+ * would silently drop an incoming USB command.  EP0RX/EP0TX and TX bits are
+ * accumulated/cleared here like stock so control transfer state stays sane. */
+#define BOOTFLASH_USB_INT_MASK \
+    (0x3FDB9u & ~((1u << 12) | (1u << 14)))
+
+static BYTE _bootflash_usb_ready = 0;
+static BYTE _bootflash_usb_in_poll = 0;
+
+static void bootflash_usb_poll(void)
+{
+    if (!_bootflash_usb_ready || _bootflash_usb_in_poll) return;
+    _bootflash_usb_in_poll = 1;
+    D14_Cntrl_Reg.D14_UNLOCK_DEVICE = 0xAA37u;
+
+    DWORD pending = D14_Cntrl_Reg.D14_INT.VALUE & BOOTFLASH_USB_INT_MASK;
+    if (pending) {
+        D14_Cntrl_Reg.D14_INT.VALUE = pending;  /* ISP1582 clears INT bits by writing 1 */
+        _USB_Int_Flag.VALUE |= pending;
+    }
+
+    if (_USB_Int_Flag.BITS.BRESET) {
+        _USB_Int_Flag.BITS.BRESET = 0;
+        _USB_Kernel_Flag.VALUE |= 0x4000u;  /* Bus_Reset flag (USB_ISR parity) */
+        if (_USB_Int_Flag.BITS.HS_STAT) {
+            _USB_Int_Flag.BITS.HS_STAT = 0;
+            _USB_Kernel_Flag.VALUE &= 0xFF7FFFFFu;  /* HS_FS_State=0: HIGH_SPEED */
+        } else {
+            _USB_Kernel_Flag.VALUE |= 0x00800000u;  /* HS_FS_State=1: FULL_SPEED */
+        }
+        USB_INTs_Setup();
+    } else if (_USB_Int_Flag.BITS.VBUS) {
+        _USB_Int_Flag.BITS.VBUS = 0;
+        D14_Cntrl_Reg.D14_MODE.BITS.SOFTCT = 1;
+    }
+
+    /* Service control requests/flags even if they were latched into
+     * _USB_Int_Flag by the wait loops rather than read from D14 here. */
+    if (_USB_Int_Flag.BITS.EP0SETUP || _USB_Int_Flag.BITS.SUSP ||
+        _USB_Int_Flag.BITS.RESUME || _USB_Int_Flag.BITS.HS_STAT) {
+        USB_Debug_Mode();
+    }
+    _bootflash_usb_in_poll = 0;
+}
+#endif
+
 BYTE _isAdapterError = 0;
 BYTE _isInProgProc = 0;
 WORD _usb_Buf_EP1TX[32];
@@ -62,6 +115,12 @@ void DBGU_Init(int mr, int baud, unsigned int mck)
 extern "C" void WaitByTimerMks(int us)
 {
     if (us <= 0) return;
+#ifdef BOOTFLASH_STANDALONE
+    /* Service USB control requests (enumeration, bus reset, EP0 SETUP) during
+     * all delay loops, including piezo half-periods.  The reentrancy guard in
+     * bootflash_usb_poll() allows USB_Setup() to call WaitByTimerMks(1). */
+    bootflash_usb_poll();
+#endif
     AT91C_BASE_PMC->PMC_PCER = (1u << AT91C_ID_TC0);
     AT91PS_TC tc = AT91C_BASE_TC0;
     tc->TC_CCR = AT91C_TC_CLKDIS;       /* 2 */
@@ -259,8 +318,19 @@ extern "C" void LEDS_BEEP_OnOff(BYTE led)
     BUZZER_LEDS_PORT = _leds_beep_state;
 }
 
-/* SMC CS0 (ISP1582) is already configured by the loader/resident firmware. */
-extern "C" void SMC_Setup(void) { }
+/* SMC CS0 (ISP1582 at 0x10000000) and CS2 (FPGA at 0x30000000) timings.
+ * Stock values verified from SP611S resident Stage 1 (flash offset 0x488).
+ * When loaded via loader.bin over USB, the loader already configured SMC. */
+extern "C" void SMC_Setup(void)
+{
+#ifdef BOOTFLASH_STANDALONE
+    volatile DWORD *smc = (volatile DWORD *)0xFFFFEC00u;
+    smc[0] = 0x00070007u; smc[1] = 0x11081108u;
+    smc[2] = 0x00200020u; smc[3] = 0x00011003u;   /* CS0: ISP1582 */
+    smc[8] = 0x00070007u; smc[9] = 0x11081108u;
+    smc[10] = 0x00200020u; smc[11] = 0x00011003u; /* CS2: XC2S50E/AE81 */
+#endif
+}
 
 extern "C" void DisableTimer(AT91PS_TC pTC, AT91_REG tc_cmr)
 {
@@ -404,13 +474,24 @@ extern "C" int main(void)
     _USB_Device_Request.wLength = 0;
 
     D14_WR32(D14_OFF_INT, 0xFFFFFFFFu); /* clear pending D14 status bits */
+#ifdef BOOTFLASH_STANDALONE
+    Buzzer_Off();      /* ensure the piezo latch is off on cold boot */
+#endif
 
     LCD_Init();
+#ifdef BOOTFLASH_STANDALONE
+    LCD_Print(eLCD_LINE4, "BOOT: SPI FLASH");
+    USB_Init();    /* cold-boot ISP1582 init (may overwrite line4 with USB ID ERROR!) */
+    _bootflash_usb_ready = 1;
+#endif
     LCD_Status("Axel F: playing...");
     PlayAxelFSegment(0, 0);
     LCD_Status("Axel F: OK");
 
     while (1) {
+#ifdef BOOTFLASH_STANDALONE
+        bootflash_usb_poll();   /* keep control endpoint alive while idle */
+#endif
         USB_ReceiveBuf_EP1RX_Parse();
     }
 }
