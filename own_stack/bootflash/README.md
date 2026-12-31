@@ -80,11 +80,14 @@ Jeśli któraś kolejna wersja całkowicie zepsuje USB, odzyskanie ponownie prze
 (stock albo od razu nowy obraz w U8).
 
 ## Stan i ostrzeżenie o odzyskiwaniu
-- **Zbudowany i zweryfikowany statycznie** (format wektorów, rozmiar Stage 1 < 16 KiB,
-  mapowanie JEDEC/adresu packed, układ obrazu, powtarzalny SHA-256, brak regresji
-  w `own_stack/fw/fw.bin`).
-- **NIE był jeszcze testowany na żywym sprzęcie.** Inicjalizacja ISP1582/D14 na zimno
-  (`USB_Init` + `bootflash_usb_poll`) to nowy kod wymagający walidacji po włączeniu płyty.
+- **Zweryfikowany na żywym sprzęcie (SP611S, 2026-12-31):**
+  - **USB** — czysta enumeracja High-Speed (deskryptor 60 B, bez `-61`/`-71`); `cmd 7` i sonda write-capable działają,
+  - **LCD** — kreślenie poprawne (`Hacked by RafalB82` / `own_stack SP611S` / status Axel F),
+  - **dźwięk** — melodia Axel F odtwarzana w całości,
+  - **zapis/self-update** — nowe obrazy wgrane in-circuit po USB bez T48
+    (`program_bootflash.py --no-boot --force`, `FINAL VERIFY OK`).
+  - Potwierdzone też: powtarzalny SHA-256, format wektorów, rozmiar Stage 1 < 16 KiB,
+    mapowanie JEDEC/adresu packed, brak regresji w `own_stack/fw/fw.bin`.
 - Jeśli obraz nie zbootuje albo USB nie wylicytuje, ROM **nie przejdzie do SAM-BA**
   (znajdzie poprawny obraz w DataFlash) — odzyskiwanie wymaga wymazania lub przepisania
   U8 zewnętrznie w T48 (wylutowanie / adapter SOIC-8). Przed zapisem zachować kopię
