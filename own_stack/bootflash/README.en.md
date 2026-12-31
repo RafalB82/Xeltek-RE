@@ -80,10 +80,14 @@ If a future test image breaks USB completely, recover once with T48 (stock or th
 new image directly in U8).
 
 ## Status and recovery warning
-- **Built and statically verified** (vector format, Stage 1 size < 16 KiB, JEDEC/packed
-  address mapping, image layout, reproducible SHA-256, no regression in `own_stack/fw/fw.bin`).
-- **NOT yet tested on live hardware.** Cold-boot ISP1582/D14 init (`USB_Init` +
-  `bootflash_usb_poll`) is new code and must be validated after powering the board.
+- **Verified on live hardware (SP611S, 2026-12-31):**
+  - **USB** — clean High-Speed enumeration (60 B descriptor, no `-61`/`-71`); `cmd 7` and the write-capable probe work,
+  - **LCD** — drawing correct (`Hacked by RafalB82` / `own_stack SP611S` / Axel F status),
+  - **sound** — the Axel F melody plays in full,
+  - **write/self-update** — new images flashed in-circuit over USB without T48
+    (`program_bootflash.py --no-boot --force`, `FINAL VERIFY OK`).
+  - Also confirmed: reproducible SHA-256, vector format, Stage 1 size < 16 KiB,
+    JEDEC/packed address mapping, no regression in `own_stack/fw/fw.bin`.
 - If the image does not boot or USB does not enumerate, the boot ROM will **not** fall
   back to SAM-BA (it finds a valid DataFlash image), so recovery requires erasing or
   reprogramming U8 externally with T48 (desolder / SOIC-8 adapter). Keep a copy of the
