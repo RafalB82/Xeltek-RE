@@ -171,15 +171,36 @@ static void init_smc(void)
     smc[10] = 0x00200020u; smc[11] = 0x00011003u;
 }
 
+/* Silence the power-on boot squeak as early as possible.  The AE81 MPU
+ * board-logic chip powers up with the piezo bit 0x08 of 0x30040000 asserted
+ * (active-high) and keeps the buzzer screaming from power-on until this
+ * write clears it.  Doing it here — before the redundant PLL/oscillator
+ * re-init — removes the Stage 1 clock-reset latency from the squeak; the
+ * ROM DataFlash boot and the AE81 power-up time remain (not firmware
+ * controllable). */
+static void silence_buzzer_early(void)
+{
+    /* PIOC clock must be on to switch PC11 (NCS2) / PC13 (NWAIT) peripherals. */
+    AT91C_BASE_PMC->PMC_PCER = (1u << AT91C_ID_PIOC);
+    AT91C_BASE_PIOC->PIO_PDR = (1u << 11) | (1u << 13);
+    AT91C_BASE_PIOC->PIO_ABSR &= ~((1u << 11) | (1u << 13));
+    AT91C_BASE_PIOC->PIO_PPUER |= (1u << 13);
+    /* CS2 timing so the latch write completes cleanly even on slow MCK. */
+    volatile DWORD *smc = (volatile DWORD *)0xFFFFEC00u;
+    smc[8]  = 0x00070007u; smc[9]  = 0x11081108u;
+    smc[10] = 0x00200020u; smc[11] = 0x00011003u;
+    /* Buzzer off (bit 0x08 clear); LEDs as stock Stage 1 does (7). */
+    *(volatile WORD *)0x30040000u = 7u;
+}
+
 extern "C" void stage1_main(void)
 {
+    silence_buzzer_early();
     init_clocks();
     init_smc();
 
-    /* Stock Stage 1 writes 7 to the LED/buzzer latch at 0x30040000 right
-     * after SMC init (offset 0x8C0).  Its power-on default leaves piezo bit
-     * 0x08 asserted, which otherwise sounds as a factory-like startup beep
-     * until Stage 2 calls Buzzer_Off() after SDRAM init + Stage 2 copy. */
+    /* Belt-and-suspenders: stock Stage 1 mirrors this write after SMC init
+     * (offset 0x8C0); idempotent with the early write above. */
     *(volatile WORD *)0x30040000u = 7u;
 
     init_sdram();

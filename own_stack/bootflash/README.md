@@ -10,11 +10,11 @@ Axel F) do SDRAM i uruchamia go — **bez potrzeby wgrywania `loader.bin` ani ud
 | Etap | Gdzie | Rozmiar | Co robi |
 |---|---|---|---|
 | ROM | wewn. ROM 64 KB | — | Czyta pierwsze 8 słów komendą DataFlash `0x0B`; wektor 6 pod `0x14` podaje rozmiar Stage 1 (<16 KiB); ładuje go do SRAM0, robi remap SRAM0 na `0x0` i skacze na `0x0` |
-| Stage 1 | `stage1_vectors.S` + `stage1.cpp`, linkowany @ `0x0` | 996 B | PMC/PLL (MCK ≈ 99,2 MHz), SDRAM (2× W9825G6KH-6), SPI0 na `PA0..PA3`/NPCS0, kontrola JEDEC (`1F 26`), potem odczyt Stage 2 komendą `0x0B` z adresu packed `0x2000` (strona 8) do SDRAM `0x20000000` i skok tam |
+| Stage 1 | `stage1_vectors.S` + `stage1.cpp`, linkowany @ `0x0` | 1088 B | **wczesne wyciszenie buzerka** (`silence_buzzer_early`: zapis `7` do `0x30040000` jako pierwsza instrukcja, przed initem PLL), PMC/PLL (MCK ≈ 99,2 MHz), SDRAM (2× W9825G6KH-6), SPI0 na `PA0..PA3`/NPCS0, kontrola JEDEC (`1F 26`), potem odczyt Stage 2 komendą `0x0B` z adresu packed `0x2000` (strona 8) do SDRAM `0x20000000` i skok tam |
 | Stage 2 | `../fw` z `-DBOOTFLASH_STANDALONE -DSPI_ENABLE_WRITE`, linkowany @ `0x20000000` | 18 375 B | `LowLevelInit`, MMU, timingu SMC CS0/CS2, inicjalizacja ISP1582 (D14) na zimno, napisy LCD 20×4, melodia Axel F i pętla komend USB (`0x30`/`0x31`/`0x32` itd.) |
 
 ### Układ pełnego obrazu (`SP611S_OWN_BOOTFLASH_528.BIN`, 2 162 688 B)
-- `0x0000..0x107F` (strony 0–7): Stage 1 + wypełnienie `0xFF`; wektor 6 (`0x14`) = `996` (`0x3e4`).
+- `0x0000..0x107F` (strony 0–7): Stage 1 + wypełnienie `0xFF`; wektor 6 (`0x14`) = `1088` (`0x440`).
 - `0x1080..0x5846` (strony 8–42): Stage 2 (`18 375` B; zapis in-circuit strony `0..42`).
 - reszta: `0xFF` (skasowany DataFlash). Rejestr OTP Security Register **nie jest** uwzględniony.
 
@@ -29,7 +29,7 @@ Axel F) do SDRAM i uruchamia go — **bez potrzeby wgrywania `loader.bin` ani ud
 make -C own_stack/bootflash
 ```
 Wynik: `out/own_bootflash/SP611S_OWN_BOOTFLASH_528.BIN` (SHA-256
-`5c0d10a5f44acab8404f0c3a515bdce546cd239bc6e96f8bba2b76d9f1254385`).
+`828ef43936eac2e91a19f99cea739d0ecfbdde07dfb69e1ce63f24f5082a9ff2`).
 Domyślny obraz wgrywany po USB (`own_stack/fw/fw.bin`) pozostaje bez zmian (bez flagi
 `-DBOOTFLASH_STANDALONE`, bajt w bajt identyczny jak po PR #7: `7f978578…130b`).
 
